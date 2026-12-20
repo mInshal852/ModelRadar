@@ -1,0 +1,23 @@
+slug: h-company
+name: H Company
+website_url: https://hcompany.ai
+country: FR
+categories: [agents-automation, computer-use]
+sources:
+  - slug: h-company-newsroom
+    name: H Company newsroom
+    kind: rss
+    url: https://hcompany.ai/rss.xml
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 35 entries dated 2025-06-03 to 2026-12-15; 35 have a date and 35
+      a description. Tagged Research, Product, Business insights, Company, Builder and Customer stories.
+      The rules keep Research and Product. They kept 22 of 35 entries.
+    poll_interval_minutes: 240
+    relevance_rules:
+      include_categories:
+        - Research
+        - Product

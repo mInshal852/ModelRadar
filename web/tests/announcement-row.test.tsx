@@ -40,6 +40,13 @@ describe("AnnouncementRow", () => {
     expect(document.querySelector("time")).toBeNull();
   });
 
+  it("says so when the date is only the creation of the repository", () => {
+    const { rerender } = render(<AnnouncementRow item={makeAnnouncement()} />);
+    expect(screen.queryByText(/Repository created/)).toBeNull();
+    rerender(<AnnouncementRow item={makeAnnouncement({ date_basis: "repository_created" })} />);
+    expect(screen.getByText(/Repository created 9 Nov 2026/)).toBeInTheDocument();
+  });
+
   it("shows the stated time for datetime precision and none for date-only", () => {
     const { rerender } = render(<AnnouncementRow item={makeAnnouncement()} />);
     expect(screen.getByText(/9 Nov 2026 19:00 UTC/)).toBeInTheDocument();

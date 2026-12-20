@@ -1,0 +1,18 @@
+slug: cohere
+name: Cohere
+website_url: https://cohere.com
+country: CA
+categories: [language-reasoning, embeddings-retrieval]
+sources:
+  - slug: cohere-release-notes
+    name: Cohere release notes
+    kind: rss
+    url: https://docs.cohere.com/changelog.rss
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 70 entries dated 2022-02-22 to 2026-12-16; 70 have a date and 70
+      a description; 69 distinct links. Model launches, deprecations and API changes.
+    poll_interval_minutes: 120

@@ -1,0 +1,19 @@
+slug: qwen
+name: Alibaba Qwen
+website_url: https://qwen.ai
+country: CN
+categories: [language-reasoning, multimodal, open-weight-llms]
+sources:
+  - slug: qwen-research
+    name: Qwen research blog
+    kind: rss
+    url: https://qwen.ai/research/rss
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 30 entries dated 2026-02-02 to 2026-12-09; 30 have a date and 30
+      a description. Posts announce Qwen models and research. The older qwenlm.github.io blog redirects
+      readers to this site.
+    poll_interval_minutes: 60

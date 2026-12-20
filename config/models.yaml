@@ -1,0 +1,148 @@
+# Model families, per company: which names in an announcement are models. See docs/MODELS.md.
+#
+# A version is listed only when one of the company's own announcements RELEASES it (its kind is
+# model_release, or the text matches `announced`). Names that are merely mentioned never create
+# an entry. Nothing here is a list of versions: versions come from the published text.
+#
+#   pattern    regular expression (case-insensitive) for the name including its version
+#   variants   suffixes that can follow the name; "GPT-6 Sol and Luna" gives both models
+#   prefix     added when the text leaves it out ("3.5 Flash-Lite" -> "Gemini 3.5 Flash-Lite")
+#   announced  extra patterns that mean "released here"; {name} is the model name
+companies:
+  openai:
+    - { slug: gpt, name: GPT, pattern: 'GPT-\d[\d.]*o?(?![\w.]*-oss)', variants: [mini, nano, Pro, Turbo, Astra, Sol, Terra, Luna, Instant, Cyber, 'Codex(?:-(?:Max|Spark|Mini))?'] }
+    - { slug: gpt-oss, name: gpt-oss, pattern: 'gpt-oss(?:-safeguard|-\d+b)?' }
+    - { slug: gpt-live, name: GPT-Live, pattern: 'GPT-Live(?:-\d[\d.]*)?' }
+    - { slug: gpt-realtime, name: gpt-realtime, pattern: 'gpt-realtime(?:-\d[\d.]*)?' }
+    - { slug: gpt-image, name: GPT Image, pattern: 'GPT-Image-\d[\d.]*' }
+    - { slug: gpt-rosalind, name: GPT-Rosalind, pattern: 'GPT-Rosalind' }
+    - { slug: o-series, name: o-series, pattern: '\bo[1-9]', variants: [mini, preview, pro] }
+    - { slug: dall-e, name: DALL·E, pattern: 'DALL·E(?: \d)?' }
+    - { slug: sora, name: Sora, pattern: 'Sora(?: \d)?' }
+    - { slug: whisper, name: Whisper, pattern: 'Whisper' }
+  anthropic:
+    - { slug: claude-opus, name: Claude Opus, pattern: 'Claude Opus \d[\d.]*' }
+    - { slug: claude-sonnet, name: Claude Sonnet, pattern: 'Claude Sonnet \d[\d.]*' }
+    - { slug: claude-haiku, name: Claude Haiku, pattern: 'Claude Haiku \d[\d.]*' }
+    - { slug: claude-fable, name: Claude Fable, pattern: 'Claude Fable \d[\d.]*' }
+    - { slug: claude-mythos, name: Claude Mythos, pattern: 'Claude Mythos (?:\d[\d.]*|Preview)' }
+  google-deepmind: &google
+    - { slug: gemini, name: Gemini, prefix: 'Gemini ', pattern: '(?:Gemini \d[\d.]*+|(?<!Omni )(?<![\d.v])\b\d\.\d(?= (?:Pro|Flash|Live)))', variants: [text-to-speech, 'Flash(?:[- ](?:Lite|Cyber|TTS|Live))?', Pro, Argon, Carbon, Neon, Hydrogen, 'Live(?: (?:Translate|Extended Thinking))?', Transcribe, Deep Think] }
+    - { slug: gemini-omni, name: Gemini Omni, pattern: 'Gemini Omni(?: \d[\d.]*)?(?: Flash)?' }
+    - { slug: gemini-robotics, name: Gemini Robotics, pattern: 'Gemini Robotics[- ]?(?:ER )?\d[\d.]*' }
+    - { slug: gemini-specialised, name: Gemini (specialised), pattern: 'Gemini (?:Helium|Titanium|Decision \d|Live \d|Live Duplex \d)' }
+    - { slug: gemma, name: Gemma, pattern: '\b(?:Embedding|Diffusion|Cell|Med|Shield)?Gemma(?: \d+(?: \d+B)?)?(?: for Biomedicine)?' }
+    - { slug: veo, name: Veo, pattern: 'Veo \d[\d.]*' }
+    - { slug: imagen, name: Imagen, pattern: 'Imagen \d[\d.]*' }
+    - { slug: lyria, name: Lyria, pattern: 'Lyria \d[\d.]*(?: Pro)?' }
+    - { slug: genie, name: Genie, pattern: 'Genie \d' }
+    - { slug: nano-banana, name: Nano Banana, pattern: 'Nano Banana \d(?: (?:Lite|Pro))?' }
+    - { slug: weathernext, name: WeatherNext, pattern: 'WeatherNext \d' }
+    - { slug: alpha, name: Alpha (science models), pattern: '\b(?:AlphaGenome|AlphaFold|AlphaProof)(?: (?:\d|Code|Kinome))?(?! Atlas)' }
+  google: *google
+  mistral-ai:
+    - { slug: mistral, name: Mistral, pattern: 'Mistral (?:(?:Large|Medium|Small|OCR) \d[\d.]*|OCR|NeMo|Saba|7B|\d|Multimodal Embed|Crash Dynamics)' }
+    - { slug: codestral, name: Codestral, pattern: 'Codestral(?: (?:\d\d\.\d\d|Embed|Mamba))?' }
+    - { slug: devstral, name: Devstral, pattern: 'Devstral(?: \d)?' }
+    - { slug: magistral, name: Magistral, pattern: 'Magistral' }
+    - { slug: voxtral, name: Voxtral, pattern: 'Voxtral(?: Transcribe)?(?: \d)?' }
+    - { slug: pixtral, name: Pixtral, pattern: 'Pixtral (?:Large|12B)' }
+    - { slug: mixtral, name: Mixtral, pattern: 'Mixtral' }
+    - { slug: specialised, name: Mistral (specialised), pattern: '(?:Leanstral|Robostral|Shieldstral|Timestral|MathΣtral)(?: (?:\d[\d.]*|Navigate))?' }
+  allen-ai:
+    - { slug: olmo, name: Olmo, pattern: '\b(?:Olmo \d[\d.]*|Olmicro|OlmoEarth v?[\d.]+|olmOCR \d)' }
+    - { slug: molmo, name: Molmo, pattern: 'Molmo(?:Web)? \d' }
+    - { slug: tulu, name: Tulu, pattern: '(?:DR )?Tulu \d' }
+    - { slug: specter, name: SPECTER, pattern: 'SPECTER\d' }
+    - { slug: hiro-ace, name: HiRO-ACE, pattern: 'HiRO-ACE(?:v\d)?' }
+  stability-ai:
+    - { slug: stable-audio, name: Stable Audio, pattern: 'Stable Audio (?:\d[\d.]*|Open Small)' }
+    - { slug: stable-diffusion, name: Stable Diffusion, pattern: 'Stable Diffusion \d[\d.]*' }
+    - { slug: stable-video, name: Stable Video, pattern: 'Stable Video 4D \d[\d.]*' }
+  pika:
+    - { slug: pika, name: Pika, pattern: 'Pika (?:H\d(?: Flex)?|Music|SFX|Soundtrack|Speech|\d[\d.]*)' }
+  voyage-ai:
+    - { slug: voyage, name: Voyage, pattern: '\bvoyage(?:-(?:code|context|multimodal))?[- ]\d[\d.]*(?:-(?:large|lite))?' }
+    - { slug: rerank, name: Voyage rerank, pattern: '\brerank-\d[\d.]*(?:-lite)?' }
+  qwen:
+    - { slug: qwen, name: Qwen, pattern: 'Qwen\d[\d.]*(?:-(?:Max|Plus|Flash|Omni|Coder|LiveTranslate|Next|Preview|\d+B|A\d+B))*(?![\w-])' }
+    - { slug: qwen-image, name: Qwen-Image, pattern: 'Qwen-Image-\d[\d.]*' }
+    - { slug: qwen-specialised, name: Qwen (specialised), pattern: 'Qwen-(?:Drive-[\d.]+|AgentWorld|RobotNav|RobotWorld|RobotManip|VLA)' }
+  z-ai:
+    - { slug: glm, name: GLM, pattern: 'GLM-(?:\d[\d.]*|Image)', announced: ["(?:launched|released) {name}", '^[^.]{0,60}{name} (?:delivers|can|shifts)'] }
+  moonshot-ai:
+    - { slug: kimi, name: Kimi, pattern: 'Kimi K\d(?:\.\d)?(?: (?:Pro|Code|Think))?', announced: ['{name}\s*(?:模型 \S+ )?(?:正式)?(?:上线|发布)'] }
+  sarvam-ai:
+    - { slug: sarvam, name: Sarvam, prefix: 'Sarvam ', pattern: 'Sarvam(?: (?:Vision|Audio|Translate|Dub|\d+B|\d)|-M\b|-\d+B(?:-\d+)?)(?: \d\.\d)?|(?<=Sarvam \d\dB and )\d+B' }
+    - { slug: bulbul, name: Bulbul, pattern: 'Bulbul(?: V\d(?: Flash)?)?' }
+    - { slug: saaras, name: Saaras, pattern: 'Saaras V\d' }
+  tii:
+    - { slug: falcon, name: Falcon, pattern: 'Falcon[- ](?:H\dR?(?:-Arabic)?|\d+B|\d|Mamba|Arabic|Edge|OCR Arabic|Emirati)(?![\w-])' }
+  h-company:
+    - { slug: holo, name: Holo, pattern: '\bHolo\d(?:\.\d)?(?: \d+B)?' }
+    - { slug: holotron, name: Holotron, pattern: 'Holotron(?:\d|-\d+B)' }
+  cohere:
+    - { slug: command, name: Command, pattern: 'Command (?:A\+?|R7b|R\+?)(?![\w+])(?: (?:Translate|Reasoning|Vision))?' }
+    - { slug: embed, name: Embed, pattern: 'Embed (?:Multimodal )?v?\d[\d.]*' }
+    - { slug: rerank, name: Rerank, pattern: 'Rerank[- ]v?\d[\d.]*' }
+    - { slug: north, name: North, pattern: 'North (?:Small|Mini) (?:Translate|Code)' }
+    - { slug: cohere-audio-documents, name: Parse and Transcribe, prefix: 'Cohere ', pattern: 'Cohere (?:Parse|Transcribe)(?: Arabic| \d[\d.]*)?(?: Nano)?|\bTranscribe \d(?: Nano)?' }
+    - { slug: aya, name: Aya, pattern: 'Aya (?:Vision|Expanse)' }
+  black-forest-labs:
+    - { slug: flux, name: FLUX, pattern: 'FLUX \d[\d.]*(?: (?:Image|Video)(?: Klein)?)?' }
+  nvidia:
+    - { slug: nemotron, name: Nemotron, pattern: 'Nemotron \d[\d.]*(?: (?:Decision|Super VL|Super|Nano|Ultra|Transcribe))?', announced: ['^NVIDIA {name} brings'] }
+  ibm:
+    - { slug: granite, name: Granite, pattern: 'Granite (?:Switch |Vision |Docling )?V?\d[\d.]*' , announced: ['^{name}:'] }
+  elevenlabs:
+    - { slug: eleven, name: Eleven, pattern: 'Eleven (?:v\d|Lipsync|Dubbing v\d[\d.]*|Music|Scribe)' }
+  suno:
+    - { slug: suno, name: Suno, prefix: 'Suno ', pattern: '(?:Suno )?\bv\d(?:\.\d)?(?:-\w+)?' }
+  # Models found on Hugging Face: the name is the whole repository name, exactly as published.
+  deepseek:
+    - { slug: deepseek, name: 'DeepSeek', pattern: '^DeepSeek[\w.-]*' }
+    - { slug: janus, name: 'Janus', pattern: '^Janus[\w.-]*' }
+  minimax:
+    - { slug: minimax, name: 'MiniMax', pattern: '^MiniMax[\w.-]*' }
+    - { slug: synlogic, name: 'SynLogic', pattern: '^SynLogic[\w.-]*' }
+  tencent:
+    - { slug: hunyuan, name: 'Hy / Hunyuan', pattern: '^(?:Hy(?=[\d-])|Hunyuan)[\w.-]*' }
+    - { slug: wemm, name: 'WeMM', pattern: '^WeMM[\w.-]*' }
+    - { slug: wepocket, name: 'WePocketModel', pattern: '^WePocket[\w.-]*' }
+    - { slug: yuanbao, name: 'Tencent Yuanbao', pattern: '^Tencent-Yuanbao[\w.-]*' }
+  baidu:
+    - { slug: ernie, name: 'ERNIE', pattern: '^ERNIE[\w.-]*' }
+    - { slug: qianfan, name: 'Qianfan', pattern: '^Qianfan[\w.-]*' }
+    - { slug: unlimited, name: 'Unlimited', pattern: '^Unlimited-[\w.-]*' }
+  stepfun:
+    - { slug: step, name: 'Step', pattern: '^Step(?=[\d-])[\w.-]*' }
+    - { slug: step1x, name: 'Step1X', pattern: '^Step1X[\w.-]*' }
+    - { slug: stepvideo, name: 'StepVideo', pattern: '^stepvideo[\w.-]*' }
+    - { slug: nextstep, name: 'NextStep', pattern: '^NextStep[\w.-]*' }
+  xiaomi:
+    - { slug: mimo, name: 'MiMo', pattern: '^MiMo[\w.-]*' }
+  sber:
+    - { slug: gigachat, name: 'GigaChat', pattern: '^GigaChat[\w.-]*' }
+    - { slug: gigaam, name: 'GigaAM', pattern: '^GigaAM[\w.-]*' }
+    - { slug: giga-embeddings, name: 'Giga-Embeddings', pattern: '^Giga-Embeddings[\w.-]*' }
+    - { slug: gigaedge, name: 'GigaEdge', pattern: '^GigaEdge[\w.-]*' }
+  t-bank:
+    - { slug: t-models, name: 'T-Pro, T-Lite and T-One', pattern: '^T-(?:pro|lite|one)[\w.-]*' }
+    - { slug: t-decision, name: 'T-Decision', pattern: '^T-Decision[\w.-]*' }
+    - { slug: t-search, name: 'T-Search', pattern: '^T-Search[\w.-]*' }
+  lg-ai-research:
+    - { slug: exaone, name: 'EXAONE', pattern: '^(?:K-)?EXAONE[\w.-]*' }
+  kakao:
+    - { slug: kanana, name: 'Kanana', pattern: '^kanana[\w.-]*' }
+  sk-telecom:
+    - { slug: a-x, name: 'A.X', pattern: '^A\.X[\w.-]*' }
+  upstage:
+    - { slug: solar, name: 'Solar', pattern: '^solar[\w.-]*' }
+  preferred-networks:
+    - { slug: plamo, name: 'PLaMo', pattern: '^plamo[\w.-]*' }
+    - { slug: preferred-med, name: 'Preferred-Med', pattern: '^Preferred-Med[\w.-]*' }
+  liquid-ai:
+    - { slug: lfm, name: 'LFM', pattern: '^LFM[\w.-]*' }
+    - { slug: d1, name: 'd1', pattern: '^d1-[\w.-]*' }
+  ai21:
+    - { slug: jamba, name: 'Jamba', pattern: '^(?:AI21-)?Jamba[\w.-]*' }

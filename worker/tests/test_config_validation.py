@@ -67,19 +67,53 @@ def test_repository_config_is_valid() -> None:
     assert len(config.categories) == 17
 
 
-def test_repository_config_matches_the_approved_first_batch() -> None:
+def test_repository_config_matches_the_approved_sources() -> None:
     config = load_config(REPO_CONFIG)
     enabled = {s.slug for c in config.companies for s in c.sources if s.enabled}
     assert enabled == {
-        "google-deepmind-blog",
-        "google-ai-blog",
-        "mistral-news",
+        "ai21-huggingface",
         "allen-ai-news",
-        "stability-ai-news",
-        "pika-blog",
-        "voyage-ai-blog",
         "anthropic-api-release-notes",
+        "apple-ml-research",
+        "baidu-huggingface",
+        "bfl-release-notes",
+        "cohere-release-notes",
+        "deepseek-huggingface",
+        "eleutherai-blog",
+        "elevenlabs-blog",
+        "falcon-blog",
+        "google-ai-blog",
+        "google-deepmind-blog",
+        "h-company-newsroom",
+        "ibm-research-blog",
+        "kakao-huggingface",
+        "kimi-platform-changelog",
+        "lg-ai-research-huggingface",
+        "liquid-ai-huggingface",
+        "meta-newsroom-ai",
+        "microsoft-research-blog",
+        "minimax-huggingface",
+        "mistral-news",
+        "mts-ai-news",
+        "nvidia-technical-blog",
         "openai-news",
+        "pika-blog",
+        "preferred-networks-huggingface",
+        "qwen-research",
+        "sarvam-blog",
+        "sber-huggingface",
+        "sk-telecom-huggingface",
+        "stability-ai-news",
+        "stepfun-huggingface",
+        "suno-blog",
+        "t-bank-huggingface",
+        "tencent-huggingface",
+        "upstage-huggingface",
+        "voyage-ai-blog",
+        "waymo-blog",
+        "xiaomi-huggingface",
+        "yandex-cloud-blog",
+        "z-ai-new-releases",
     }
 
 
@@ -223,6 +257,46 @@ def test_non_feed_kinds_must_stay_disabled(make_config: Builder) -> None:
     html["enabled"] = False
     html["disabled_reason"] = "HTML extraction is not implemented yet"
     assert errors_for(make_config, acme=company(sources=[html])) == []
+
+
+HUB = (
+    "https://huggingface.co/api/models?author={}&sort=createdAt&direction=-1&limit=100"
+    "&expand[]=createdAt&expand[]=pipeline_tag&expand[]=private"
+)
+RELEASES = "https://github.com/{}/model/releases.atom"
+
+
+@pytest.mark.parametrize(
+    ("kind", "url", "error"),
+    [
+        ("api", HUB.format("acme-ai"), None),
+        ("github", RELEASES.format("acme-labs"), None),
+        ("api", HUB.format("someone-else"), "'someone-else' is not declared"),
+        ("github", RELEASES.format("someone-else"), "'someone-else' is not declared"),
+        ("api", "https://huggingface.co/api/models?author=acme-ai", "URL must be"),
+        ("api", "https://evil.test/api/models?author=acme-ai", "URL must be"),
+        ("github", "https://github.com/acme-labs/model", "URL must be"),
+    ],
+)
+def test_platform_sources_need_a_declared_account(
+    make_config: Builder, kind: str, url: str, error: str | None
+) -> None:
+    accounts = {"huggingface": ["acme-ai"], "github": ["acme-labs"], "evidence": "linked"}
+    acme = company(accounts=accounts, sources=[source(kind=kind, url=url)])
+    errors = errors_for(make_config, acme=acme)
+    if error is None:
+        assert errors == []
+    else:
+        assert_error(errors, error)
+
+
+def test_platforms_are_never_official_domains_and_accounts_need_evidence(
+    make_config: Builder,
+) -> None:
+    errors = errors_for(make_config, acme=company(official_domains=["huggingface.co"]))
+    assert_error(errors, "shared platform")
+    errors = errors_for(make_config, acme=company(accounts={"huggingface": ["acme-ai"]}))
+    assert_error(errors, "evidence")
 
 
 def test_feed_sources_reject_extractor_config(make_config: Builder) -> None:

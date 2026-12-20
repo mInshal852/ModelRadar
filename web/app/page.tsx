@@ -39,7 +39,7 @@ export default async function DashboardPage({
     <>
       <PageHeader
         title="AI Intelligence"
-        description="Announcements from the official blogs, release notes and feeds of AI companies, collected automatically. Every entry links to its original source."
+        description="Announcements from the official blogs, release notes and model pages of AI companies, collected automatically. Every entry links to its original source."
       >
         <FilterBar
           filters={filters}

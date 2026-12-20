@@ -255,6 +255,12 @@ def seed(conn: object) -> None:
     # One announcement with its OWN category: it must not inherit the company's.
     conn.execute(text("INSERT INTO announcement_categories VALUES (:a, :k)"), {"a": a4, "k": cat_b})
 
+    conn.execute(
+        text(
+            'UPDATE announcements SET metadata = \'{"date_basis": "repository_created"}\' WHERE id = :a'
+        ),
+        {"a": a1},
+    )
     model = one(
         "INSERT INTO models (company_id, slug, family_name) VALUES (:c,'alpha','Alpha') RETURNING id",
         c=acme,

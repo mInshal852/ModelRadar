@@ -3,9 +3,8 @@
 ModelRadar collects only from **official** company sources. Which companies and sources exist
 is defined by YAML files in `config/`, reviewed through pull requests. There is no admin UI.
 
-> Phase 1B covers configuration, verification and loading config into the database. It does
-> **not** fetch announcements for storage, schedule polling or classify anything. No
-> announcements exist in the database.
+> This page covers configuration, verification and loading config into the database. Collecting
+> announcements from these sources is described in [INGESTION.md](INGESTION.md).
 
 ## Files
 
@@ -26,6 +25,10 @@ website_url: https://acme.example
 country: US                    # optional, ISO 3166-1 alpha-2; omit if unsure
 description: ...               # optional
 official_domains: [acme.dev]   # optional extra domains the company officially owns
+accounts:                      # only for github/api sources, see below
+  huggingface: [acme-ai]
+  github: [acme-labs]
+  evidence: ...                # how you know these accounts are the company's own
 categories: [language-reasoning, code-software]   # slugs from categories.yaml (parents or children)
 sources:
   - ...
@@ -55,7 +58,7 @@ Rules enforced by validation:
 - **Official domains:** a source's host must equal, or be a subdomain of, the company's
   `website_url` domain or one of its `official_domains`. Add an `official_domains` entry only for
   domains the company really owns (for example `claude.com` for Anthropic's platform docs).
-- **Only feeds can be enabled now.** `github`, `api`, `sitemap`, `html` and `manual` sources may
+- **What can be enabled:** `rss`, `atom`, `github` and `api`. `sitemap`, `html` and `manual` sources may
   be listed, but must be `enabled: false` until their ingestion exists.
 - Unique company slugs, source slugs and source URLs (URLs are compared ignoring case of the
   host, fragments and trailing slashes); every category must exist.
@@ -101,6 +104,20 @@ After you read real entries, record the result honestly in `verification_notes` 
 4. Write `verification_notes` from what you saw (counts, date range, missing fields, tags,
    anything unusual) and set `content_scope`, `relevance_rules` and `poll_interval_minutes`.
 5. Open a pull request. CI runs the validation.
+
+## Hugging Face and GitHub
+
+Anyone can open an account there, so these sources are accepted only for accounts listed under the
+company's `accounts`, with `evidence`: Hugging Face's verified badge, or a page of the company
+itself that links to the account. A third-party article is not enough.
+
+- `kind: api` reads the public Hugging Face model list of one account. The URL must be exactly:
+  `https://huggingface.co/api/models?author=ACCOUNT&sort=createdAt&direction=-1&limit=100&expand[]=createdAt&expand[]=pipeline_tag&expand[]=private`
+- `kind: github` reads the releases feed of one repository:
+  `https://github.com/OWNER/REPO/releases.atom`
+
+Both need `hosting: official_third_party` with `hosting_notes`. Do not add a Hugging Face account
+for a company whose blog already announces the same models: they would be listed twice.
 
 ## Relevance rules
 
@@ -173,8 +190,69 @@ Companies are identified by `slug`, categories by `slug`, sources by (company, U
 database has no source slug column, so a source's `slug` exists only in the config. Changing a
 source's URL therefore creates a new row and leaves the old one (reported as a warning).
 
-## Current first batch
+## Current sources
 
-Ten official companies and eleven sources are configured; nine sources are enabled and two are
-disabled (OpenAI's developer feed, and Midjourney's feed, which now redirects to a login area). See `config/companies/` for each source's exact URL, hosting classification, scope,
+44 companies and 45 sources; 43 are enabled. See `config/companies/` for each source's URL,
 verification notes and relevance rules.
+
+| Country | Company | Source |
+|---|---|---|
+|  | Pika | Pika blog |
+|  | Voyage AI | Voyage AI blog |
+| AE | Technology Innovation Institute (Falcon) | Falcon LLM blog |
+| CA | Cohere | Cohere release notes |
+| CN | Alibaba Qwen | Qwen research blog |
+| CN | Baidu | Hugging Face models (`baidu`) |
+| CN | DeepSeek | Hugging Face models (`deepseek-ai`) |
+| CN | MiniMax | Hugging Face models (`MiniMaxAI`) |
+| CN | Moonshot AI (Kimi) | Kimi platform changelog |
+| CN | StepFun | Hugging Face models (`stepfun-ai`) |
+| CN | Tencent | Hugging Face models (`tencent`) |
+| CN | Xiaomi (MiMo) | Hugging Face models (`XiaomiMiMo`) |
+| CN | Zhipu AI (Z.ai) | Z.ai new model releases |
+| DE | Black Forest Labs | Black Forest Labs release notes |
+| FR | H Company | H Company newsroom |
+| FR | Mistral AI | Mistral AI news |
+| GB | Google DeepMind | Google DeepMind blog |
+| GB | Stability AI | Stability AI news |
+| IL | AI21 Labs | Hugging Face models (`ai21labs`) |
+| IN | Sarvam AI | Sarvam AI blog |
+| JP | Preferred Networks | Hugging Face models (`pfnet`) |
+| KR | Kakao | Hugging Face models (`kakaocorp`) |
+| KR | LG AI Research | Hugging Face models (`LGAI-EXAONE`) |
+| KR | SK Telecom | Hugging Face models (`skt`) |
+| KR | Upstage | Hugging Face models (`upstage`) |
+| RU | MWS AI (MTS) | MWS AI news |
+| RU | Sber (GigaChat) | Hugging Face models (`ai-sage`) |
+| RU | T-Bank | Hugging Face models (`t-tech`) |
+| RU | Yandex | Yandex Cloud blog (English) |
+| US | Allen Institute for AI | Ai2 news and research |
+| US | Anthropic | Claude Platform (API) release notes |
+| US | Apple | Apple Machine Learning Research |
+| US | EleutherAI | EleutherAI blog |
+| US | ElevenLabs | ElevenLabs blog |
+| US | Google | Google AI blog (The Keyword, AI topic) |
+| US | IBM | IBM Research blog |
+| US | Liquid AI | Hugging Face models (`LiquidAI`) |
+| US | Meta | Meta newsroom (AI topic) |
+| US | Microsoft | Microsoft Research blog |
+| US | Midjourney | Midjourney updates (disabled) |
+| US | NVIDIA | NVIDIA technical blog |
+| US | OpenAI | OpenAI developers site feed (disabled) |
+| US | OpenAI | OpenAI news |
+| US | Suno | Suno blog |
+| US | Waymo | Waymo blog |
+
+### Checked on 2026-12-20 and not added
+
+| Company | Reason |
+|---|---|
+| ByteDance Seed, Krutrim, Swiss AI, inclusionAI (Ant Group) | on Hugging Face, but no official page confirming the account was found |
+| xAI | verified on Hugging Face, but no new model there since 2025-08 |
+| GitHub releases (any company) | supported, but GitHub could not be reached from the environment used for checking, so no repository could be verified |
+| Krutrim (India) | feed has only two entries |
+| Ant Group (Ling) | feed is on Medium and no link from an official Ant site to it was found |
+| Sakana AI (Japan) | feed links are relative, which ingestion does not support |
+| Perplexity, Runway, Luma | no feed found, or access refused (403), which is never bypassed |
+
+Some of these publish only as web pages (Phase 9).

@@ -14,7 +14,7 @@ export default async function CategoriesPage() {
     <>
       <PageHeader
         title="Categories"
-        description="The fixed set of AI areas ModelRadar organises announcements by. Until announcements are classified individually, each one takes the categories of the company that published it."
+        description="The fixed set of AI areas ModelRadar organises announcements by. An announcement takes the categories its own text matches; when none match, it takes those of the company that published it."
       />
       {error ? (
         <ErrorState retryHref="/categories" />

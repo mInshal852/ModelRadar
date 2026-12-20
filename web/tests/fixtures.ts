@@ -9,6 +9,7 @@ export function makeAnnouncement(overrides: Partial<Announcement> = {}): Announc
     kind: "other",
     published_at: "2026-11-09T19:00:00Z",
     published_precision: "datetime",
+    date_basis: null,
     original_url: "https://example.test/posts/test-model-1",
     source_domain: "example.test",
     source_name: "Example feed",

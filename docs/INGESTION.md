@@ -1,10 +1,12 @@
-# RSS/Atom ingestion
+# Ingestion
 
-Phase 2 collects real announcements from the enabled RSS/Atom sources in `config/` and stores
-them in the `announcements` table. It does **not** scrape HTML, detect models, classify, or use
-any LLM. Every announcement keeps its original title and URL and links to the official source.
+The worker collects real announcements from the enabled sources in `config/` (RSS/Atom feeds,
+GitHub releases feeds and the public Hugging Face API) and stores
+them in the `announcements` table. It does **not** scrape HTML or use any LLM.
+New and changed announcements are classified and searched for model names by fixed rules; see
+[CLASSIFICATION.md](CLASSIFICATION.md) and [MODELS.md](MODELS.md). Every announcement keeps its original title and URL and links to the official source.
 
-Code: `worker/worker/ingest/` (`dates.py`, `entries.py`, `fetcher.py`, `store.py`,
+Code: `worker/worker/ingest/` (`dates.py`, `entries.py`, `hub.py`, `fetcher.py`, `store.py`,
 `runner.py`, `service.py`). Sources must first be loaded with `sync-config` (see
 [SOURCES.md](SOURCES.md)).
 
@@ -39,8 +41,8 @@ read-only.
    5xx (a `Retry-After` up to 60 s is honoured; a longer one stops retrying). 401, 403, 404, 410
    and other 4xx are not retried and nothing is done to get around them.
    The User-Agent is `ModelRadar/0.1 (+https://github.com/mInshal852/ModelRadar; ...)`.
-4. **Parse.** RSS and Atom via feedparser. A page that is not a feed (for example HTML served
-   with status 200) is a failure.
+4. **Parse.** RSS, Atom and GitHub releases via feedparser, Hugging Face model lists as JSON. A page
+   that is neither (for example HTML served with status 200) is a failure.
 5. **Validate and filter.** An entry needs a title and an absolute http(s) URL, otherwise it is
    skipped. Then the source's relevance rules are applied (filtered entries are not stored).
 6. **Store**, in one transaction together with the run result and source status.
@@ -55,7 +57,7 @@ read-only.
 | `published_at`, `published_precision` | the feed's date converted to UTC; `NULL` when missing or invalid |
 | `content_hash` | SHA-256 of title, URL and description (detects content changes) |
 | `metadata` | `{"feed_categories": [...]}` when the feed tags the entry; `description_truncated` if cut at 10 000 characters |
-| `kind` | always `other` for now (classification comes later) |
+| `kind` | set by the classification rules; `other` when no rule matches |
 | `first_seen_at` | database time of discovery. Separate from `published_at` and never used as a substitute |
 
 ### Dates
@@ -67,6 +69,17 @@ read-only.
   midnight. Some real feeds publish midnight timestamps for what are effectively dates; they
   are stored as given (the first run shows none with day precision).
 - Missing or invalid dates give `NULL` / `NULL`; the announcement is still stored.
+
+## Hugging Face models
+
+Each public repository of the account becomes one announcement: the title is the repository name and
+the link is its page. There is no description. Copies of a model in another format or precision
+(GGUF, FP8, 4bit, ...) are filtered by their name.
+
+The API gives no publication date, only the date the **repository was created**, which can be days or
+weeks before the public release. It is stored in `published_at` with `"date_basis":
+"repository_created"` in `metadata`, and the website shows "Repository created" before it.
+Only the 100 newest repositories are read.
 
 ## Duplicates and updates
 

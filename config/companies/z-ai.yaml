@@ -1,0 +1,19 @@
+slug: z-ai
+name: Zhipu AI (Z.ai)
+website_url: https://z.ai
+country: CN
+categories: [language-reasoning, open-weight-llms]
+sources:
+  - slug: z-ai-new-releases
+    name: Z.ai new model releases
+    kind: rss
+    url: https://docs.z.ai/release-notes/new-released/rss.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 8 entries dated 2025-09-30 to 2026-08-26; 8 have a date and 8 a description.
+      Every entry is a model release, but titles are only dates (for example 2026-08-18). The model
+      name, when stated, is in the description.
+    poll_interval_minutes: 120

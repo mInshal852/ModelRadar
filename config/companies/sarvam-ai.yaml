@@ -1,0 +1,18 @@
+slug: sarvam-ai
+name: Sarvam AI
+website_url: https://www.sarvam.ai
+country: IN
+categories: [language-reasoning, audio-speech-music]
+sources:
+  - slug: sarvam-blog
+    name: Sarvam AI blog
+    kind: rss
+    url: https://www.sarvam.ai/rss.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 37 entries dated 2023-12-07 to 2026-12-02; 37 have a date and 22
+      a description. Model and product launches, research, and some company news.
+    poll_interval_minutes: 120

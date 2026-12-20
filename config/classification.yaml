@@ -1,0 +1,340 @@
+# Rule-based classification of announcements: kind and categories.
+# No AI is used. Patterns are case-insensitive regular expressions. Curly apostrophes and
+# non-breaking hyphens/spaces are matched as their plain forms. See docs/CLASSIFICATION.md.
+#
+# Prefer missing a match over making a wrong one: an announcement without a matching kind rule
+# stays "other" (shown as "Unclassified"), and one without a matching category keeps showing
+# the categories of its company.
+
+# Names that identify a specific AI model. Use them in any pattern below as {model}.
+model_names:
+  # OpenAI
+  - 'gpt-?\d[\w.]*(?:[ -](?:mini|nano|turbo|pro|codex(?:-\w+)?|sol|terra|luna|astra|image))*'
+  - 'gpt-(?:oss|live|image|realtime|rosalind)[\w.-]*'
+  - '(?:openai )?o[1-9](?:-(?:mini|pro|preview))?'
+  - 'dall-?·?e(?: \d)?'
+  - 'sora(?: \d)?'
+  - 'whisper'
+  # Anthropic
+  - 'claude (?:opus|sonnet|haiku|fable|mythos) (?:\d[\d.]*|preview)'
+  # Google
+  - 'gemini (?:omni(?: \d[\d.]*)?(?: flash)?|\d[\d.]*(?: \w+)?|helium|titanium|robotics[ -]?(?:er )?\d?[\d.]*|live \d|decision \d)'
+  - '(?:embedding|diffusion|cell|med|shield)?gemma(?: \d\w*)?'
+  - '(?:veo|imagen|lyria|genie|weathernext|nano banana) \d[\d.]*'
+  - 'alpha(?:fold|genome|proof|evolve|earth)(?: \w+)?'
+  # Mistral AI
+  - 'mistral (?:\d\w*|large|medium|small|nemo|saba|ocr|multimodal embed|crash dynamics)(?: \d[\d.]*)?'
+  - '(?:voxtral|codestral|devstral|magistral|pixtral|ministral|leanstral|robostral|shieldstral|timestral|mathstral|mathΣtral|mixtral)(?: [\w.]+)?'
+  # Ai2
+  - '(?:olmo|molmo|olmicro|olmoearth|molmoweb|olmocr|dr tulu|specter|hiro-ace)\w*(?: v?\d[\d.]*)?'
+  # Stability AI, Pika, Voyage AI
+  - 'stable (?:audio|diffusion|video|image)(?: 4d)?(?: \d[\d.]*)?(?: open small)?'
+  - 'pika (?:h\d(?: flex)?|music|sfx|soundtrack|speech|\d[\d.]*)'
+  - '(?:voyage|rerank)[- ][\w.-]*\d(?:-\w+)?'
+  # Other companies
+  - 'qwen[\d.]*(?:-[\w.]+)*'
+  - 'glm-[\w.]+'
+  - '(?:sarvam(?:[- ](?:\d\w*|m|vision|audio|translate|dub)(?:[- ][\d.]+)?)(?: and \d+b)?|bulbul(?: v\d)?(?: flash)?|saaras v\d|mayura)'
+  - 'falcon[- ]?(?:\d\w*|h\d\w*|mamba|arabic|edge|ocr|emirati)(?:[- ](?:arabic|fp8))?'
+  - '(?:holo\d[\d.]*|holotron-?\d\w*)(?: \d+b)?'
+  - '(?:command (?:a\+?|r\+?|r7b)|(?:embed|rerank|parse|transcribe)(?: multimodal)?[- ]v?\d[\d.]*|cohere (?:parse|transcribe)|north (?:small|mini)|aya \w+)'
+  - 'flux (?:\d[\d.]*|video)'
+  - '(?:nvidia )?(?:nemotron|cosmos|alpamayo|codonfm) \d[\d.]*'
+  - 'granite (?:switch |vision |docling )?v?\d[\d.]*'
+  - 'eleven (?:v\d|lipsync|dubbing v[\d.]+|music|scribe)'
+  - '(?:suno )?v\d(?:\.\d)?'
+
+# First matching rule wins, so the order matters. Inside one rule every condition that is
+# present must hold (title AND description AND ...); within a list one match is enough.
+kinds:
+  # Every repository kept from an official Hugging Face account is a published model.
+  - name: model-repository
+    kind: model_release
+    url: ['^https://huggingface\.co/[\w.-]+/[\w.-]+$']
+  - name: anthropic-model-retired
+    kind: deprecation
+    companies: [anthropic]
+    description:
+      - "^we(?:'ve)? (?:retired|deprecated|removed)\\b"
+      - "^we announced the deprecation\\b"
+  - name: cohere-retirement
+    kind: deprecation
+    companies: [cohere]
+    title: ['\b(?:retirement|deprecations?)\b']
+  - name: deprecation-in-title
+    kind: deprecation
+    title:
+      - '^\[deprecated\]'
+      - '^(?:retiring|deprecating|sunsetting)\b'
+      - '\b(?:deprecation|retirement) of\b'
+      - '\b(?:is|are) being (?:retired|deprecated)\b'
+
+  - name: system-cards-and-safety-reports
+    kind: research
+    title:
+      - '\bsystem card\b'
+      - '\bpreparedness framework\b'
+
+  - name: anthropic-model-launch
+    kind: model_release
+    companies: [anthropic]
+    description:
+      - "^we(?:'ve)? (?:launched|announced) {model}"
+      - "^{model},? (?:our [^.]{0,60} )?is (?:now|also )?\\s?available"
+  - name: anthropic-release-notes
+    kind: update
+    companies: [anthropic]
+    title: ['^claude platform release notes']
+
+  - name: z-ai-new-model
+    kind: model_release
+    companies: [z-ai]
+    title: ['^\d{4}-\d\d-\d\d$']
+  - name: kimi-monthly-changelog
+    kind: update
+    companies: [moonshot-ai]
+    title: ['^\d{4}年\d+月$']
+  - name: flux-new-model
+    kind: model_release
+    companies: [black-forest-labs]
+    description: ['^(?:announcing )?(flux \d[\w. ]*?) \1 (?:is|gives)\b', '^flux [\d.]+ (?:image|video) post \S+ is now generally available', '^flux 3 - video with synchronized audio\b']
+  - name: flux-release-notes
+    kind: update
+    companies: [black-forest-labs]
+    title: ['^\w+ \d+, \d{4}$']
+  - name: qwen-new-model
+    kind: model_release
+    companies: [qwen]
+    title: ['^qwen[\w.-]*(?: suite)?:']
+    unless_title: ['^qwen-(?:scope|svg)\b']
+  - name: cohere-new-model
+    kind: model_release
+    companies: [cohere]
+    title:
+      - "^(?:announcing|meet)(?: the)?(?: cohere(?:'s)?)? (?:command|embed|rerank|north|parse|transcribe)\\b"
+      - '\b(?:model|vision),? is here\b'
+    unless_title: ['\bdeprecation', '\bfine-tuning\b']
+  - name: falcon-new-model
+    kind: model_release
+    companies: [tii]
+    title: ['^(?:introducing |welcome (?:to the )?)?falcon[\w -]*(?::|!)', '\bfalcon \w+ is here$', '^welcome (?:to the )?falcon\b']
+    unless_title: ['\bquantized\b']
+  - name: holo-new-model
+    kind: model_release
+    companies: [h-company]
+    title: ['^holo\d[\d.]*(?: \d+b)?(?::|$)', '^holotron']
+  - name: suno-new-model
+    kind: model_release
+    companies: [suno]
+    title: ['^introducing v\d', '^(?:suno )?v\d[\d.]*(?: and v[\w.-]+)?:']
+  - name: sarvam-new-model
+    kind: model_release
+    companies: [sarvam-ai]
+    title: ['^(?:introducing |open-sourcing )?(?:{model})(?:$|:| and|$)', '\bwith bulbul$']
+  - name: model-introduced
+    kind: model_release
+    title:
+      - "^(?:introducing|announcing|meet|we're (?:launching|introducing)|say hello to|previewing)(?: our| the| openai)? (?:new )?{model}"
+      - '^(?:stability ai )(?:introduces|releases|launches) {model}'
+      - '^\w[\w .-]{0,25}: introducing {model}'
+    unless_title:
+      - '\b(?:in|to|for|with) (?:the )?(?:chatgpt|codex|gemini|search|flow)\b(?! music)'
+      - '\b(?:app|plugin)\b'
+      - '^introducing (?:agentic|computer use)'
+  - name: model-name-as-headline
+    kind: model_release
+    title:
+      - '^(?=[^:]*\d){model}[\w .-]{0,20}: '
+      - '^(?=.{0,30}\d){model}[\w .-]{0,10} (?:brings|accelerates)\b'
+      - '^mixtral of experts$'
+      - '^un ministral\b'
+      - '^{model}$'
+      - '^(?:the )?{model}(?: (?:and|&) {model})?(?: model family)?: (?:a|an|the|our|built|byte|bringing|state|fast|powering|evolving|predicting|introducing|create|making|open|stop|code)\b'
+      - '^{model}(?: and {model})? (?:is|are) (?:now|here)(?: available)?$'
+      - '^{model} text-to-speech says hello'
+      - '^{model}\. nano and flash$'
+    unless_title:
+      - '\b(?:deep dive|under the hood|impact|how|best practices|safely|outpainting|atlas|follow-up)\b'
+  - name: new-model-in-description
+    kind: model_release
+    title: ['^(?:introducing|announcing|meet|now hear this|say hello)\b']
+    description:
+      - "\\b(?:our|a) (?:new|first|latest|next-generation|most (?:capable|advanced))[\\w -]{0,50} model\\b"
+      - "\\b(?:open-weights?|fully open|\\d+b)[\\w -]{0,50} model\\b"
+      - '\bfamily of [\w ,-]{0,40}models\b'
+      - '\bsuite of [\w ,-]{0,40}models\b'
+    unless_title:
+      - '\b(?:chatgpt|api|app|apps|plugin|sdk|bench\w*|\w*bench|studio|program|architect)\b'
+
+  - name: benchmarks-and-datasets
+    kind: research
+    title:
+      - '\b\w*bench(?:-\w+)?\b(?=$|[:, ])'
+      - '\bbenchmarks?\b'
+      - '\bdatasets?\b'
+  - name: research-tagged-by-the-source
+    kind: research
+    companies: [openai, google, h-company, elevenlabs]
+    feed_categories: ['Research', 'Publication', 'Google Research', 'Safety', 'Safety & Alignment']
+    unless_title:
+      - '\b(?:pricing|cost|costs|alternative|free trial)\b'
+      - '\b(?:grants?|fund|funding|residency|fellowship|fellows|scholars|hackathon|contest|partnership|team|committee|council)\b'
+      - '^(?:disrupting|operation)\b'
+      - '\b(?:commitments?|our approach to|policy (?:recommendations?|proposals?|agenda)|campaign)\b'
+  - name: research-only-sources
+    kind: research
+    companies: [apple, microsoft, eleutherai]
+    title: ['\S']
+    unless_title: ['\b(?:retrospective|announcing|year in review|podcast)\b']
+  - name: research-in-title
+    kind: research
+    title:
+      - '\b(?:technical report|technical deep dive|our paper|randomi[sz]ed controlled trial)\b'
+      - '^(?:measuring|evaluating|understanding|accelerating (?:the )?(?:search|discovery)|finding|mapping|uncovering|theorizing)\b'
+      - '\b(?:testing|measuring) (?:how|whether)\b'
+      - '\bcan we trust\b'
+
+  - name: availability-and-product-updates
+    kind: update
+    title:
+      - '\b(?:is|are) now (?:available|generally available|in|inside|on|the|live)\b'
+      - '\bnow available\b'
+      - '\b(?:expands?|expanding) to\b'
+      - '^(?:new|more|updates?|upgrading|improving|improvements)\b.*\b(?:api|chatgpt|codex|features?|tools?|controls?|models?|updates?|capabilities)\b'
+      - '\b(?:new updates?|new upgrades|updates? to|improvements to|new features?|new tools|adds? new)\b'
+      - '\boptimized (?:for|with)\b'
+      - '\b(?:comes to|coming to|available in|lets you)\b'
+  - name: product-launches
+    kind: update
+    title:
+      - '^(?:introducing|announcing|launching|meet|previewing)\b'
+      - "^we're (?:launching|introducing)\\b"
+    unless_title:
+      - '\b(?:partnerships?|grants?|fund|program|programme|initiative|summit|hackathon|residency|institute|council|foundation|officer|architect|alliance|accelerator|citizens|academy|scholars|fellows\w*|intensive)\b'
+
+# Every matching category is assigned. `title` is matched against the title only; `text`
+# against the title and the first 400 characters of the description. `feed_categories` are the
+# source's own tags; the ones below are the task names Hugging Face gives a model.
+categories:
+  - category: coding-models
+    title:
+      - '\b(?:codex-\d|gpt-\d[\d.]*-codex|codestral|devstral|voyage-code)'
+    text: ['\bcod(?:e|ing) (?:generation )?models?\b']
+  - category: ai-ides-agents
+    title: ['\bcodex\b', '\bmistral (?:vibe|code)\b', '\bvibe\b', '\bantigravity\b', '\bcoding agents?\b', '\bagentic coding\b']
+    text: ['\bcoding agents?\b']
+  - category: image-generation
+    feed_categories: [text-to-image]
+    title: ['\bqwen-image\b', '\bdall-?·?e\b', '\bnano banana\b', '\bimagen\b', '\bstable (?:diffusion|image)\b', '\bgpt-image', '\bimage generation\b']
+    text: ['\b(?:image|text-to-image) (?:generation|model)\b', '\bgenerat\w+ images\b']
+  - category: image-editing
+    feed_categories: [image-to-image]
+    text: ['\bimage edit(?:ing|s)?\b', '\bedit images\b', '\b(?:in|out)painting\b']
+  - category: video-generation
+    feed_categories: [text-to-video, image-to-video]
+    title: ['\bsora\b', '\bveo\b', '\bstable video\b', '\bgemini omni\b', '\bpika h3\b', '\b(?:text|image)[ -]to[ -]video\b']
+    text: ['\bvideo generation\b', '\b(?:text|image)-to-video\b']
+  - category: audio-speech-music
+    feed_categories: [audio-text-to-text, text-to-audio, audio-to-audio]
+    title: ['\bstable audio\b', '\bvoxtral\b', '\bpika (?:audio|sfx|soundtrack)\b', '\b(?:audio|sound) models?\b']
+    text: ['\b(?:audio|sound) (?:generation|models?)\b']
+  - category: text-to-speech
+    feed_categories: [text-to-speech]
+    text: ['\btext-to-speech\b', '\btts\b']
+  - category: speech-recognition
+    feed_categories: [automatic-speech-recognition]
+    title: ['\bwhisper\b', '\btranscri(?:be|bes|ption)\b']
+    text: ['\bspeech(?:-to-text| recognition)\b', '\btranscribe speech\b']
+  - category: voice-agents
+    text: ['\bvoice agents?\b', '\brealtime (?:api|voice)\b', '\bgemini [\d.]+(?: \w+)? live\b', '\bgemini live\b', '\bvoice (?:models?|conversations?|translation)\b']
+  - category: music-generation
+    title: ['\blyria\b', '\bjukebox\b', '\bmusenet\b', '\bpika music\b', '\bmusic\b']
+    text: ['\bmusic generation\b']
+  - category: embedding-models
+    feed_categories: [feature-extraction, sentence-similarity]
+    title: ['\bembed(?:ding)?s?\b', '\bembeddinggemma\b', '\bvoyage[- ][\w.-]*\d', '\bspecter\w*']
+    text: ['\bembedding models?\b']
+  - category: rerankers
+    feed_categories: [text-ranking]
+    text: ['\brerank(?:er|ers|ing|-\d[\w.-]*)?\b']
+  - category: search
+    title: ['\bsearch toolkit\b', '\b(?:chatgpt|agentic|code|web) search\b']
+    text: ['\bweb search tool\b']
+  - category: vision-language
+    feed_categories: [image-text-to-text, video-text-to-text, visual-question-answering]
+    title: ['\bpixtral\b', '\bmolmo\b']
+    text: ['\bvision[- ]language\b', '\bmultimodal (?:models?|understanding)\b', '\bvideo understanding\b', '\bpdf support\b']
+  - category: omni-models
+    feed_categories: [any-to-any]
+    title: ['\bgemini omni\b', '\bgpt-4o\b(?!.*image)']
+  - category: segmentation
+    text: ['\b(?:image |video )?segmentation\b']
+  - category: world-models
+    title: ['\bgenie\b']
+    text: ['\bworld (?:models?|simulat(?:ion|or)s?)\b']
+  - category: spatial-3d-generation
+    feed_categories: [text-to-3d, image-to-3d]
+    title: ['\bpoint-e\b', '\bshap-e\b', '\bstable video 4d\b']
+    text: ['\b(?:3d|4d) (?:generation|asset|point clouds?|models? generation)\b']
+  - category: robotics-embodied
+    feed_categories: [robotics]
+    title: ['\bqwen-(?:robot|vla)\w*', '\brobot(?:s|ic|ics)?\b', '\brobo(?:stral|track|\w*bench)\b']
+    text: ['\brobot(?:s|ics)\b', '\bembodied\b', '\bvision-language-action\b']
+  - category: protein-drug-discovery
+    title: ['\balphafold\b', '\bgenebench\w*', '\bcellgemma\b']
+    text: ['\bprotein(?:s)?\b', '\bdrug (?:discovery|candidates?)\b', '\bgenom(?:e|es|ic|ics)\b', '\bantimicrobial\b', '\bmolecul(?:e|es|ar)\b']
+  - category: autonomous-driving
+    title: ['\b(?:autonomous (?:driving|vehicles?)|waymo driver|self-driving|av)\b', '\bqwen-drive\b', '\balpamayo\b']
+  - category: materials
+    text: ['\bmaterials (?:science|discovery)\b']
+  - category: weather-climate
+    title: ['\bweather\w*\b', '\bclimate\b', '\bhurricane\b', '\bcyclones?\b', '\bhiro-ace']
+    text: ['\bweather (?:ai )?(?:models?|forecast\w*)\b']
+  - category: mathematics
+    title: ['\bmath\w*\b', '\balphaproof\b', '\bleanstral\b', '\bolympiad\b', '\btheorem\b']
+    text: ['\bformal (?:math|proofs?|verification)\b', '\btheorem prov']
+  - category: science-bio
+    title: ['\bco-scientist\b', '\bfor science\b', '\bscientists?\b', '\bscientific\b', '\bscience\b', '\bbiolog(?:y|ical)\b', '\bbio(?:defense|resilience|medicine)\b']
+  - category: healthcare-medical
+    title: ['\bhealth(?:care|bench)?\b', '\bmedical\b', '\bclinic(?:al|ian|ians)\b', '\bmedicines?\b', '\bpatients?\b']
+    text: ['\bhealthcare\b', '\bclinicians?\b']
+  - category: agents-automation
+    title: ['\b(?:ai |autonomous |remote |managed )?agents?\b', '\bagentic\b', '\boperator\b', '\bdeep research\b', '\bchatgpt agent\b']
+    text: ['\bmanaged agents\b', '\bagent (?:skills|platform|frameworks?|sdk)\b', '\bmulti-agent\b', '\bmcp (?:server|connector|tunnel|tool)s?\b']
+  - category: computer-use
+    text: ['\bcomputer[- ]use\b']
+  - category: browser-agents
+    title: ['\bmolmoweb\b', '\bweb agents?\b', '\bbrowser\b', '\batlas\b(?!.*(?:genome|economy))']
+  - category: safety-evaluation
+    title: ['\bsafety\b', '\bsafely\b', '\bsafeguards?\b', '\bsystem card\b', '\balign(?:ment|ing)\b', '\bred[- ]team\w*\b', '\bmalicious\b', '\bharmful\b', '\bmanipulation\b', '\bpreparedness\b', '\bmisalignment\b', '\bsynthid\b', '\bwatermark\w*\b']
+  - category: evaluations
+    title: ['\b\w*bench(?:-\w+)?\b(?=$|[:, ])', '\bbenchmarks?\b', '\bevals?\b', '\bevaluat(?:ion|ions|ing)\b']
+  - category: guardrails
+    title: ['\bmoderation\b', '\bshieldstral\b', '\bguardrails?\b']
+    text: ['\bsafety classifier\b', '\bcontent moderation\b']
+  - category: inference-platforms
+    title: ['\b(?:inference|vllm|tensorrt|nim|batch api|prompt caching|bedrock)\b']
+    text: ['\bprompt cach(?:e|ing)\b', '\bbatch(?:es)? api\b', '\bfast mode\b', '\brate limits?\b', '\binference (?:platform|infrastructure|speed|efficiency)\b']
+  - category: accelerators
+    title: ['\b(?:gpus?|tpus?|nvidia|amd|cerebras|chips?|supercomput\w+)\b']
+  - category: edge-ai
+    text: ['\bon-device\b', '\bedge devices?\b']
+  - category: small-on-device-models
+    title: ['\b(?:ministra\w*|olmicro|nano and flash|small(?:er)? models?)\b', '\bgpt-\d[\d.]*[ -](?:mini|nano)\b']
+  - category: open-weight-llms
+    feed_categories: [text-generation]
+    title: ['\bgpt-oss\b', '\bolmo\b', '\bolmicro\b', '\bmixtral\b', '\bgemma \d', '\bmistral (?:7b|nemo|small|3)\b', '\bmistral large 4\b']
+    text: ['\bopen[- ]weights? (?:language|llm|reasoning)\b']
+  - category: reasoning-models
+    title: ['\bo[1-9](?:-(?:mini|pro|preview))?\b', '\bmagistral\b', '\breasoning models?\b']
+    text: ['\breasoning models?\b', '\bextended thinking\b']
+  - category: frontier-llms
+    title:
+      - '\bgpt-\d[\d.]*(?!\S*(?:oss|image|codex|o\b))'
+      - '\bgemini \d[\d.]*(?: (?:pro|flash|argon|carbon|neon|hydrogen|ultra)\b|:|$)(?!.*(?:tts|live|transcribe|robotics))'
+      - '\bmistral (?:large|medium|5)\b'
+    text: ["^.{0,80}we(?:'ve)? launched claude (?:opus|sonnet|haiku|fable|mythos) \\d"]
+  - category: data-platforms
+    text: ['\bconnect(?:s|ing)? (?:your )?(?:company|enterprise) data\b', '\bdata (?:agent|platform)\b']
+  - category: finance-ai
+    title: ['\bfinanc(?:e|ial)\b', '\bbanking\b']

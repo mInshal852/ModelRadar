@@ -1,0 +1,22 @@
+slug: microsoft
+name: Microsoft
+website_url: https://www.microsoft.com
+country: US
+categories: [language-reasoning, safety-evaluation]
+sources:
+  - slug: microsoft-research-blog
+    name: Microsoft Research blog
+    kind: rss
+    url: https://www.microsoft.com/en-us/research/feed/
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 10 entries dated 2026-10-30 to 2026-12-14; 10 have a date and 10
+      a description. Research blog posts and podcast episodes. The rules keep blog posts. Microsoft's
+      product announcements are not in this feed. They kept 7 of 10 entries.
+    poll_interval_minutes: 240
+    relevance_rules:
+      include_categories:
+        - Research Blog

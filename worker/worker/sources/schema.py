@@ -22,9 +22,19 @@ Hosting = Literal["first_party", "official_third_party"]
 ContentScope = Literal["dedicated_ai", "mixed"]
 VerificationLevel = Literal["http_only", "content_sampled", "content_verified"]
 
-# Only feed sources can be enabled in this phase; other kinds are configurable but must stay
-# disabled until their ingestion exists.
-INGESTIBLE_KINDS = frozenset({"rss", "atom"})
+# Kinds that can be enabled; the others are configurable but must stay disabled until their
+# ingestion exists. `github` is a repository's official releases feed, `api` the public
+# Hugging Face API.
+INGESTIBLE_KINDS = frozenset({"rss", "atom", "github", "api"})
+
+# Shared platforms: being on them proves nothing, so a source there must belong to one of the
+# company's declared `accounts`.
+PLATFORM_HOSTS = frozenset({"github.com", "huggingface.co"})
+GITHUB_RELEASES = re.compile(r"^https://github\.com/([\w.-]+)/[\w.-]+/releases\.atom$")
+HUGGINGFACE_MODELS = re.compile(
+    r"^https://huggingface\.co/api/models\?author=([\w.-]+)&sort=createdAt&direction=-1&limit=100"
+    r"&expand\[\]=createdAt&expand\[\]=pipeline_tag&expand\[\]=private$"
+)
 
 DOMAIN_PATTERN = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$")
 
@@ -144,6 +154,14 @@ class SourceConfig(StrictModel):
         return self
 
 
+class PlatformAccounts(StrictModel):
+    """Accounts the company itself runs, with the evidence for it."""
+
+    github: list[str] = Field(default_factory=list)
+    huggingface: list[str] = Field(default_factory=list)
+    evidence: str = Field(min_length=1)
+
+
 class CompanyConfig(StrictModel):
     slug: Slug
     name: str = Field(min_length=1)
@@ -152,6 +170,7 @@ class CompanyConfig(StrictModel):
     description: str | None = None
     # Extra domains (besides website_url's) that this company officially owns or publishes on.
     official_domains: list[str] = Field(default_factory=list)
+    accounts: PlatformAccounts | None = None
     categories: list[Slug] = Field(min_length=1)
     sources: list[SourceConfig] = Field(min_length=1)
 
@@ -166,6 +185,8 @@ class CompanyConfig(StrictModel):
         for domain in domains:
             if not DOMAIN_PATTERN.match(domain):
                 raise ValueError(f"invalid domain {domain!r} (lowercase hostname, no scheme)")
+            if domain in PLATFORM_HOSTS:
+                raise ValueError(f"{domain} is a shared platform; declare it under accounts")
         return domains
 
     @field_validator("categories")
@@ -184,6 +205,9 @@ class CompanyConfig(StrictModel):
         domains = self.domains()
         for source in self.sources:
             host = host_of(source.url)
+            if source.kind in {"github", "api"}:
+                self._check_account(source)
+                continue
             if not any(host_matches(host, d) for d in domains):
                 raise ValueError(
                     f"source '{source.slug}' host '{host}' is not an official domain of "
@@ -191,6 +215,20 @@ class CompanyConfig(StrictModel):
                     "only if the company officially owns it"
                 )
         return self
+
+    def _check_account(self, source: SourceConfig) -> None:
+        pattern, accounts, shape = (
+            (GITHUB_RELEASES, "github", "https://github.com/OWNER/REPO/releases.atom")
+            if source.kind == "github"
+            else (HUGGINGFACE_MODELS, "huggingface", "the model list URL in docs/SOURCES.md")
+        )
+        match = pattern.match(source.url)
+        if match is None:
+            raise ValueError(f"source '{source.slug}': a {source.kind} URL must be {shape}")
+        if self.accounts is None or match[1] not in getattr(self.accounts, accounts):
+            raise ValueError(
+                f"source '{source.slug}': '{match[1]}' is not declared under accounts.{accounts}"
+            )
 
 
 class CategoryChild(StrictModel):

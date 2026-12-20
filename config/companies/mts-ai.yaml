@@ -1,0 +1,18 @@
+slug: mts-ai
+name: MWS AI (MTS)
+website_url: https://mts.ai
+country: RU
+categories: [language-reasoning, data-enterprise-recommenders]
+sources:
+  - slug: mts-ai-news
+    name: MWS AI news
+    kind: rss
+    url: https://mts.ai/feed/
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 8 entries dated 2026-11-03 to 2026-12-03; 8 have a date and 8 a description.
+      Company and research news, in Russian only.
+    poll_interval_minutes: 360

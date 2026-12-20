@@ -1,0 +1,18 @@
+slug: eleutherai
+name: EleutherAI
+website_url: https://www.eleuther.ai
+country: US
+categories: [safety-evaluation, open-weight-llms]
+sources:
+  - slug: eleutherai-blog
+    name: EleutherAI blog
+    kind: rss
+    url: https://blog.eleuther.ai/index.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 56 entries dated 2021-04-21 to 2026-12-14; 56 have a date and 56
+      a description. Research posts by the EleutherAI community.
+    poll_interval_minutes: 360

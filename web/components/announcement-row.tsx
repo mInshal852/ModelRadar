@@ -22,6 +22,7 @@ export function AnnouncementRow({ item }: { item: Announcement }) {
         <span>{item.source_domain}</span>
         {published.iso ? (
           <time dateTime={published.iso} title={published.iso} className="text-faint">
+            {item.date_basis === "repository_created" ? "Repository created " : ""}
             {published.date}
             {published.time ? ` ${published.time}` : ""}
           </time>

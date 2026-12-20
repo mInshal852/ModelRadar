@@ -41,7 +41,7 @@ async def test_announcement_shape(client: httpx.AsyncClient) -> None:
     assert item["models"] == ["Alpha 1"]
     assert "first_seen_at" not in item  # discovery time is not part of the public record
     assert set(item) == {
-        "id", "title", "description", "kind", "published_at", "published_precision",
+        "id", "title", "description", "kind", "published_at", "published_precision", "date_basis",
         "original_url", "source_domain", "source_name", "company", "categories", "models",
     }  # fmt: skip
 
@@ -239,6 +239,11 @@ async def test_models(client: httpx.AsyncClient) -> None:
     assert version["display_name"] == "Alpha 1"
     assert version["announcement_url"] == "https://acme.test/alpha"
     assert version["first_announced_precision"] == "datetime"
+    assert version["date_basis"] == "repository_created"
+    items = (await get(client, "/v1/announcements")).json()["items"]
+    bases = {i["title"]: i["date_basis"] for i in items}
+    assert bases["Alpha model released"] == "repository_created"
+    assert bases["Epsilon launch"] is None
     assert [c["slug"] for c in version["categories"]] == ["cat-a1"]
     assert (await get(client, "/v1/models", company="beta")).json()["items"] == []
     assert (await get(client, "/v1/models", q="alpha 1")).json()["total"] == 1

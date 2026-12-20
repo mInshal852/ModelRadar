@@ -1,0 +1,25 @@
+slug: elevenlabs
+name: ElevenLabs
+website_url: https://elevenlabs.io
+country: US
+categories: [audio-speech-music, voice-agents]
+sources:
+  - slug: elevenlabs-blog
+    name: ElevenLabs blog
+    kind: rss
+    url: https://elevenlabs.io/blog/rss.xml
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 50 entries dated 2026-12-04 to 2026-12-18; 50 have a date and 50
+      a description. Tagged Customer Stories, Product, Resources, Company, Impact and Research. The
+      rules keep Product and Research. They kept 12 of 50 entries.
+    poll_interval_minutes: 120
+    relevance_rules:
+      include_categories:
+        - Product
+        - Research
+      exclude_title_patterns:
+        - ^how (?:to|our|x)

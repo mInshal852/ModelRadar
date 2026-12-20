@@ -7,6 +7,7 @@ or inconsistent fields honestly, and never invents values. Nothing here stores a
 
 import calendar
 import datetime as dt
+import time
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Literal
@@ -16,6 +17,8 @@ from urllib.robotparser import RobotFileParser
 import feedparser
 import httpx
 
+from worker.ingest.dates import parse_entry_date
+from worker.ingest.hub import hub_models
 from worker.sources.relevance import is_relevant
 from worker.sources.schema import SourceConfig, host_matches
 
@@ -107,6 +110,29 @@ def _entry_datetime(entry: feedparser.FeedParserDict) -> dt.datetime | None:
     return dt.datetime.fromtimestamp(calendar.timegm(parsed), dt.UTC)
 
 
+def _as_feed(content: bytes, api_url: str) -> feedparser.FeedParserDict:
+    """A Hugging Face model list in the shape of a parsed feed."""
+    models = hub_models(content, api_url)
+    return feedparser.FeedParserDict(
+        bozo=models is None,
+        version="huggingface" if models is not None else "",
+        entries=[
+            feedparser.FeedParserDict(
+                title=m.name,
+                link=m.url,
+                published_parsed=_struct(m.created_at),
+                tags=[{"term": m.task}] if m.task else [],
+            )
+            for m in models or []
+        ],
+    )
+
+
+def _struct(value: str | None) -> time.struct_time | None:
+    when, _ = parse_entry_date(value)
+    return when.utctimetuple() if when else None
+
+
 def inspect_feed(
     content: bytes,
     source: SourceConfig,
@@ -115,7 +141,7 @@ def inspect_feed(
 ) -> VerificationReport:
     """Inspect feed bytes (no network). Used by `verify_source` and directly by tests."""
     report = VerificationReport(source_slug=source.slug, url=source.url)
-    parsed = feedparser.parse(content)
+    parsed = _as_feed(content, source.url) if source.kind == "api" else feedparser.parse(content)
     entries = parsed.entries
     stats = FeedStats(entries=len(entries), feed_version=parsed.get("version", "") or "")
     report.stats = stats
@@ -151,7 +177,11 @@ def inspect_feed(
             links.append(link)
             host = (urlparse(link).hostname or "").lower()
             hosts[host] += 1
-            if not any(host_matches(host, d) for d in company_domains):
+            if source.kind in {"api", "github"}:  # the account was checked with the config
+                domains = {"huggingface.co", "github.com"}
+            else:
+                domains = company_domains
+            if not any(host_matches(host, d) for d in domains):
                 stats.off_domain_links += 1
         categories.update(terms)
         if is_relevant(source.relevance_rules, title=title, url=link, categories=terms):

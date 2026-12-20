@@ -1,0 +1,32 @@
+slug: nvidia
+name: NVIDIA
+website_url: https://www.nvidia.com
+country: US
+categories: [infrastructure-hardware-inference, robotics-embodied]
+sources:
+  - slug: nvidia-technical-blog
+    name: NVIDIA technical blog
+    kind: atom
+    url: https://developer.nvidia.com/blog/feed/
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 100 entries dated 2026-10-16 to 2026-12-18; 100 have a date and 100
+      a description. Large developer blog; most posts are tutorials and GPU programming. The rules
+      keep titles that name NVIDIA's AI models or discuss open, world or foundation models. They kept
+      13 of 100 entries.
+    poll_interval_minutes: 120
+    relevance_rules:
+      include_title_patterns:
+        - \bnemotron\b
+        - \bcosmos\b
+        - \balpamayo\b
+        - \bgr00t\b
+        - \bcodonfm\b
+        - \bevo ?2\b
+        - \bbionemo\b
+        - \bopen models?\b
+        - \bworld models?\b
+        - \bfoundation models?\b

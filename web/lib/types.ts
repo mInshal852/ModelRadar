@@ -2,6 +2,8 @@
 
 export type AnnouncementKind = "model_release" | "update" | "deprecation" | "research" | "other";
 export type DatePrecision = "day" | "datetime";
+/** The source states only when the repository was created, not when it was published. */
+export type DateBasis = "repository_created";
 
 export interface Page<T> {
   items: T[];
@@ -28,6 +30,7 @@ export interface Announcement {
   kind: AnnouncementKind;
   published_at: string | null;
   published_precision: DatePrecision | null;
+  date_basis: DateBasis | null;
   original_url: string;
   source_domain: string;
   source_name: string;
@@ -62,6 +65,7 @@ export interface ModelVersion {
   version_label: string | null;
   first_announced_at: string | null;
   first_announced_precision: DatePrecision | null;
+  date_basis: DateBasis | null;
   announcement_title: string;
   announcement_url: string;
   categories: CategoryRef[];

@@ -4,6 +4,7 @@
     python -m worker.cli verify-sources  [--config-dir DIR] [--slug SLUG ...] [--include-disabled]
     python -m worker.cli sync-config     [--config-dir DIR]
     python -m worker.cli ingest          [--company SLUG] [--url URL] [--due-only]
+    python -m worker.cli classify        [--config-dir DIR] [--dry-run]
     python -m worker.cli sync-status
 
 `validate-config` and `verify-sources` need no database. The others use DATABASE_URL (the
@@ -118,10 +119,11 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return asyncio.run(_sync(config))
 
 
-async def _ingest(args: argparse.Namespace) -> int:
+async def _ingest(args: argparse.Namespace, config: LoadedConfig) -> int:
     from sqlalchemy.ext.asyncio import create_async_engine
 
     from worker.config import get_settings
+    from worker.derive import DerivationRules
     from worker.ingest.runner import run_sources
     from worker.ingest.service import make_fetcher
 
@@ -135,6 +137,7 @@ async def _ingest(args: argparse.Namespace) -> int:
                 only_due=args.due_only,
                 company=args.company,
                 url=args.url,
+                derivation=DerivationRules(config.classification, config.models),
             )
     finally:
         await engine.dispose()
@@ -158,7 +161,48 @@ async def _ingest(args: argparse.Namespace) -> int:
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
-    return asyncio.run(_ingest(args))
+    config = _load(args.config_dir)
+    if config is None:
+        return 1
+    return asyncio.run(_ingest(args, config))
+
+
+async def _classify(config: LoadedConfig, *, dry_run: bool) -> int:
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from worker.config import get_settings
+    from worker.derive import DerivationRules, derive
+
+    engine = create_async_engine(get_settings().database_url)
+    try:
+        async with engine.connect() as conn, conn.begin() as transaction:
+            result, detected = await derive(
+                conn, DerivationRules(config.classification, config.models)
+            )
+            if dry_run:
+                await transaction.rollback()
+    finally:
+        await engine.dispose()
+    print(f"{'DRY RUN, nothing saved: ' if dry_run else ''}checked={result.checked}", end=" ")
+    print(f"changed={result.changed} with_own_categories={result.with_categories}")
+    for kind, count in sorted(result.kinds.items()):
+        print(f"  {kind:<14} {count}")
+    print(f"models: {detected.versions} versions, {detected.links} mentions")
+    for label, names in (("added", detected.added), ("removed", detected.removed)):
+        if names:
+            print(f"  {label} ({len(names)}): {', '.join(sorted(names, key=str.casefold))}")
+    if result.unknown_categories:
+        missing = ", ".join(sorted(result.unknown_categories))
+        print(f"WARNING: not in the database, run sync-config first: {missing}")
+        return 1
+    return 0
+
+
+def cmd_classify(args: argparse.Namespace) -> int:
+    config = _load(args.config_dir)
+    if config is None:
+        return 1
+    return asyncio.run(_classify(config, dry_run=args.dry_run))
 
 
 async def _status() -> int:
@@ -206,6 +250,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         ("verify-sources", cmd_verify, "fetch feeds and inspect their real content"),
         ("sync-config", cmd_sync, "idempotently load config into the database"),
         ("ingest", cmd_ingest, "synchronise enabled RSS/Atom sources now"),
+        (
+            "classify",
+            cmd_classify,
+            "re-apply the kind, category and model rules",
+        ),
         ("sync-status", cmd_status, "show source status and the last run of each source"),
     ):
         p = sub.add_parser(name, help=help_text)
@@ -217,6 +266,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             p.add_argument(
                 "--due-only", action="store_true", help="only sources whose poll interval elapsed"
             )
+        if name == "classify":
+            p.add_argument("--dry-run", action="store_true", help="show the result, save nothing")
         if name == "verify-sources":
             p.add_argument("--slug", action="append", help="only this source slug (repeatable)")
             p.add_argument("--include-disabled", action="store_true")
