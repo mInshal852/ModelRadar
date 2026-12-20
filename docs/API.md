@@ -51,8 +51,8 @@ Each item contains the exact `title`, the source's `description` (or `null`), `k
 the categories of its company (the approved inheritance rule; see [CLASSIFICATION.md](CLASSIFICATION.md)). The
 `category` filter and the category counts use the same rule.
 
-**Models:** `models` lists only model versions linked to the announcement. Model detection is not
-built yet, so it is currently empty.
+**Models:** `models` lists only known model versions named in the announcement; see
+[MODELS.md](MODELS.md).
 
 ### `GET /v1/sources`
 

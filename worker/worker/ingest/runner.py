@@ -5,8 +5,8 @@ Safety properties:
   several worker processes. A source that is already being synchronised is skipped.
 - The run is recorded in sync_runs BEFORE fetching (committed), so a crash leaves a visible
   'running' row; such abandoned rows are closed as failed by the next run.
-- Announcements, their classification, the run result and the source status are written in
-  ONE transaction.
+- Announcements, what is derived from them (kind, categories, models), the run result and the
+  source status are written in ONE transaction.
 - Failures never delete anything.
 """
 
@@ -18,8 +18,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from worker.classify.apply import classify_announcements
-from worker.classify.rules import ClassificationRules
+from worker.derive import DerivationRules, derive
 from worker.ingest.entries import parse_feed
 from worker.ingest.fetcher import FeedFetcher, FetchOutcome
 from worker.ingest.store import StoreResult, store_entries
@@ -214,7 +213,7 @@ async def ingest_source(
     engine: AsyncEngine,
     fetcher: FeedFetcher,
     source: SourceRow,
-    classification: ClassificationRules | None = None,
+    derivation: DerivationRules | None = None,
 ) -> IngestReport:
     report = IngestReport(url=source.url, company=source.company_slug, outcome="failed")
 
@@ -225,7 +224,7 @@ async def ingest_source(
             report.error = "another worker is already synchronising this source"
             return report
         try:
-            return await _ingest_locked(engine, fetcher, source, report, classification)
+            return await _ingest_locked(engine, fetcher, source, report, derivation)
         finally:
             await _unlock(lock_conn, source.id)
 
@@ -235,7 +234,7 @@ async def _ingest_locked(
     fetcher: FeedFetcher,
     source: SourceRow,
     report: IngestReport,
-    classification: ClassificationRules | None,
+    derivation: DerivationRules | None,
 ) -> IngestReport:
     run_id = await _start_run(engine, source.id)
 
@@ -274,8 +273,8 @@ async def _ingest_locked(
             if not parsed.recognised:
                 raise _FeedRejected(parsed.problems[0])
             stored = await store_entries(conn, source.company_id, source.id, parsed.entries)
-            if classification is not None:
-                await classify_announcements(conn, classification, stored.changed_ids)
+            if derivation is not None:
+                await derive(conn, derivation, announcement_ids=stored.changed_ids)
             await _finish_success(
                 conn, run_id, source, outcome, parsed.found, stored.inserted, parsed.filtered
             )
@@ -310,7 +309,7 @@ async def run_sources(
     now: dt.datetime | None = None,
     company: str | None = None,
     url: str | None = None,
-    classification: ClassificationRules | None = None,
+    derivation: DerivationRules | None = None,
 ) -> list[IngestReport]:
     """Synchronise sources one after another (per-domain limits apply inside the fetcher)."""
     now = now or dt.datetime.now(dt.UTC)
@@ -319,5 +318,5 @@ async def run_sources(
         sources = [s for s in sources if is_due(s, now)]
     reports: list[IngestReport] = []
     for source in sources:
-        reports.append(await ingest_source(engine, fetcher, source, classification))
+        reports.append(await ingest_source(engine, fetcher, source, derivation))
     return reports

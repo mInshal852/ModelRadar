@@ -1,0 +1,23 @@
+slug: waymo
+name: Waymo
+website_url: https://waymo.com
+country: US
+categories: [autonomous-driving, robotaxi]
+sources:
+  - slug: waymo-blog
+    name: Waymo blog
+    kind: rss
+    url: https://waymo.com/blog/rss.xml
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 333 entries dated 2016-12-13 to 2026-12-17; 333 have a date and 332
+      a description. Tagged Company News, Technology, Rides, Life at Waymo, Safety and Waymo Via.
+      The rules keep Technology and Safety. They kept 120 of 333 entries.
+    poll_interval_minutes: 240
+    relevance_rules:
+      include_categories:
+        - Technology
+        - Safety

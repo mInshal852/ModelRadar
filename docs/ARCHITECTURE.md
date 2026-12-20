@@ -53,6 +53,10 @@ The API stays read-only.
 Fixed rules in `config/classification.yaml` assign each announcement a kind and categories; see
 [CLASSIFICATION.md](CLASSIFICATION.md). The worker applies them; no AI is involved.
 
+## Model detection (Phase 6)
+
+Patterns in `config/models.yaml` find the models each company releases; see [MODELS.md](MODELS.md).
+
 ## Frontend and read API (Phase 3)
 
 The API exposes GET-only endpoints ([API.md](API.md)); the Next.js app renders them on the server

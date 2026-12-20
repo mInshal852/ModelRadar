@@ -9,9 +9,8 @@ from contextlib import asynccontextmanager
 import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from worker.classify.apply import classify_announcements
-from worker.classify.rules import ClassificationRules
 from worker.config import Settings
+from worker.derive import DerivationRules, derive
 from worker.ingest.fetcher import FeedFetcher, FetchSettings
 from worker.ingest.runner import IngestReport, run_sources
 from worker.sources.loader import validate_config_dir
@@ -48,28 +47,34 @@ def log_report(report: IngestReport) -> None:
     )
 
 
-def load_classification(settings: Settings) -> ClassificationRules | None:
+def load_rules(settings: Settings) -> DerivationRules | None:
     """The rules, or None when the configuration is invalid (ingestion then continues without)."""
     config, errors = validate_config_dir(settings.config_dir)
     if config is None:
-        logger.error("classification is off, configuration is invalid: %s", "; ".join(errors))
+        logger.error(
+            "classification is off, invalid configuration: %s",
+            "; ".join(errors),
+        )
         return None
-    return config.classification
+    return DerivationRules(config.classification, config.models)
 
 
-async def reclassify_all(engine: AsyncEngine, rules: ClassificationRules) -> bool:
+async def derive_all(engine: AsyncEngine, rules: DerivationRules) -> bool:
     """Bring stored announcements in line with the current rules. False when it must be retried."""
     try:
         async with engine.begin() as conn:
-            result = await classify_announcements(conn, rules)
+            classified, detected = await derive(conn, rules)
     except Exception:
-        logger.exception("classification failed; will retry next tick")
+        logger.exception("classification or model detection failed; will retry next tick")
         return False
     logger.info(
-        "classification: checked=%d changed=%d unclassified=%d",
-        result.checked,
-        result.changed,
-        result.unclassified,
+        "announcements: checked=%d changed=%d unclassified=%d; models: %d (added %d, removed %d)",
+        classified.checked,
+        classified.changed,
+        classified.unclassified,
+        detected.versions,
+        len(detected.added),
+        len(detected.removed),
     )
     return True
 
@@ -77,20 +82,18 @@ async def reclassify_all(engine: AsyncEngine, rules: ClassificationRules) -> boo
 async def ingestion_loop(engine: AsyncEngine, settings: Settings, stop: asyncio.Event) -> None:
     """Every tick, synchronise the sources whose poll interval has elapsed.
 
-    Once after starting, every stored announcement is classified with the current rules, so a
+    Once after starting, kinds, categories and models are recomputed with the current rules, so a
     rule change takes effect when the worker restarts.
     """
-    classification = load_classification(settings)
-    up_to_date = classification is None
+    rules = load_rules(settings)
+    up_to_date = rules is None
     logger.info("ingestion loop started (tick=%ss)", settings.ingestion_tick_seconds)
     while not stop.is_set():
-        if classification is not None and not up_to_date:
-            up_to_date = await reclassify_all(engine, classification)
+        if rules is not None and not up_to_date:
+            up_to_date = await derive_all(engine, rules)
         try:
             async with make_fetcher(settings) as fetcher:
-                for report in await run_sources(
-                    engine, fetcher, only_due=True, classification=classification
-                ):
+                for report in await run_sources(engine, fetcher, only_due=True, derivation=rules):
                     log_report(report)
         except Exception:
             logger.exception("ingestion round failed; will retry next tick")

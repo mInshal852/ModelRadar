@@ -9,8 +9,8 @@
 | 3 | Read-only API and web frontend: Dashboard, Models, Categories, Companies, Sources, About | Done |
 | 4 | Run the full stack with real data, fix issues found, update docs | Done |
 | 5 | Rule-based classification: announcement kind and categories | Done |
-| 6 | Model detection: model names, versions, first-announced dates | Not started |
-| 7 | More official RSS/Atom sources, including companies from China, India, Russia and other countries | Not started |
+| 6 | Model detection: model names, versions, first-announced dates | Done |
+| 7 | More official RSS/Atom sources, including companies from China, India, Russia and other countries | Done |
 | 8 | Official non-blocked routes: GitHub, Hugging Face, official APIs | Not started |
 | 9 | HTML extraction in small gated batches (about 5-8 sources each) | Not started |
 | 10 | Frontend polish: Models, Categories, Dashboard, "new" indicator from publication date, **filter by country** (US, China, India, Russia, ...) | Not started |

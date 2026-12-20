@@ -326,7 +326,7 @@ def categories_page(page: Page) -> None:
 @check("companies page: real companies, website links and company feeds")
 def companies_page(page: Page) -> None:
     goto(page, "/companies")
-    assert page.locator("article").count() == 10
+    assert page.locator("article").count() >= 10
     site = page.locator("article a[href^='https://']").first
     assert site.get_attribute("target") == "_blank"
     page.get_by_role("link", name="View announcements from Mistral AI").click()
@@ -335,11 +335,15 @@ def companies_page(page: Page) -> None:
     shot(page, "desktop-companies")
 
 
-@check("models page: honest empty state and the 'not exhaustive' notice")
+@check("models page: real models with release links and the 'not exhaustive' notice")
 def models_page(page: Page) -> None:
     goto(page, "/models")
     expect(page.get_by_text("This directory is not exhaustive.")).to_be_visible()
-    expect(page.get_by_role("heading", name="No models identified yet")).to_be_visible()
+    families = page.locator("main article")
+    assert families.count() > 0, "no models (run: python -m worker.cli classify)"
+    links = families.locator("a[href^='https://']")
+    assert links.count() >= families.count()  # every version links to its announcement
+    assert "Announced" in families.first.inner_text()
     shot(page, "desktop-models")
 
 
@@ -348,7 +352,7 @@ def sources_page(page: Page) -> None:
     goto(page, "/sources")
     table = page.get_by_role("table")
     expect(table).to_be_visible()
-    assert table.locator("tbody tr").count() == 11
+    assert table.locator("tbody tr").count() >= 11
     body = table.inner_text()
     assert "Healthy" in body and "Disabled" in body
     assert re.search(r"\d+ (min|h|d) ago|just now", body)

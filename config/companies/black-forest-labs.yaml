@@ -1,0 +1,20 @@
+slug: black-forest-labs
+name: Black Forest Labs
+website_url: https://bfl.ai
+country: DE
+official_domains: [bfl.ml]
+categories: [image-generation, video-generation]
+sources:
+  - slug: bfl-release-notes
+    name: Black Forest Labs release notes
+    kind: rss
+    url: https://docs.bfl.ai/release-notes/rss.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 15 entries dated 2026-07-26 to 2026-12-17; 15 have a date and 15
+      a description. Titles are only dates; the description starts with the name of the model or feature.
+      Links point to docs.bfl.ml, the company's other documentation domain.
+    poll_interval_minutes: 120

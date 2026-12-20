@@ -40,7 +40,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "The model directory is not exhaustive",
     body: [
-      "Models are listed only when they have been identified in an announcement. Automatic model detection is not built yet, so the Models page is incomplete and may be empty. Absence from it does not mean a model does not exist.",
+      "Models are listed only when a collected announcement from the company itself releases them. Names are found by fixed rules, not by AI. The date shown is that of the earliest release announcement ModelRadar has, which for older models may be later than the real release. Absence from it does not mean a model does not exist.",
     ],
   },
 ];

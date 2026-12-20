@@ -1,0 +1,18 @@
+slug: apple
+name: Apple
+website_url: https://www.apple.com
+country: US
+categories: [language-reasoning, small-on-device-models]
+sources:
+  - slug: apple-ml-research
+    name: Apple Machine Learning Research
+    kind: rss
+    url: https://machinelearning.apple.com/rss.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 10 entries dated 2026-12-05 to 2026-12-18; 10 have a date and 10
+      a description. Research papers; descriptions are abstracts.
+    poll_interval_minutes: 240

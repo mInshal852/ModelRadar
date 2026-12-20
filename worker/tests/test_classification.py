@@ -16,8 +16,9 @@ from tests.test_ingest_db import setup_sources
 from worker.classify.apply import classify_announcements
 from worker.classify.rules import ClassificationRules
 from worker.config import Settings
+from worker.derive import DerivationRules
 from worker.ingest.runner import ingest_source
-from worker.ingest.service import load_classification, reclassify_all
+from worker.ingest.service import derive_all, load_rules
 from worker.sources.loader import load_config, validate_config_dir
 
 Builder = Callable[..., Path]
@@ -236,7 +237,7 @@ def test_real_config_requires_the_file(make_config: Builder) -> None:
 
 def test_invalid_config_turns_classification_off(tmp_path: Path) -> None:
     settings = Settings(database_url="unused", config_dir=tmp_path / "missing")
-    assert load_classification(settings) is None
+    assert load_rules(settings) is None
 
 
 # --- database -------------------------------------------------------------------------------
@@ -272,10 +273,10 @@ async def test_ingestion_classifies_new_and_changed_entries(
         ok(rss(rss_item(title="About Beta", link=link))),
     )
     fetcher = server.fetcher()
-    await ingest_source(worker_engine, fetcher, src, RULES)
+    await ingest_source(worker_engine, fetcher, src, DerivationRules(RULES))
     assert await state(worker_engine) == {"Introducing Alpha": ("model_release", ["cat-one-a"])}
 
-    report = await ingest_source(worker_engine, fetcher, src, RULES)
+    report = await ingest_source(worker_engine, fetcher, src, DerivationRules(RULES))
     assert report.store.updated == 1
     assert await state(worker_engine) == {"About Beta": ("other", ["cat-two"])}
 
@@ -290,7 +291,7 @@ async def test_reclassifying_follows_rule_changes_and_is_repeatable(
     await ingest_source(worker_engine, server.fetcher(), src)
     assert await state(worker_engine) == {"Introducing Alpha Beta": ("other", [])}
 
-    assert await reclassify_all(worker_engine, RULES)
+    assert await derive_all(worker_engine, DerivationRules(RULES))
     expected = {"Introducing Alpha Beta": ("model_release", ["cat-one-a", "cat-two"])}
     assert await state(worker_engine) == expected
 
@@ -298,7 +299,7 @@ async def test_reclassifying_follows_rule_changes_and_is_repeatable(
         again = await classify_announcements(conn, RULES)
     assert (again.checked, again.changed) == (1, 0)
 
-    assert await reclassify_all(worker_engine, ClassificationRules())
+    assert await derive_all(worker_engine, DerivationRules())
     assert await state(worker_engine) == {"Introducing Alpha Beta": ("other", [])}
 
 

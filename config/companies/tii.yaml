@@ -1,0 +1,22 @@
+slug: tii
+name: Technology Innovation Institute (Falcon)
+website_url: https://www.tii.ae
+country: AE
+official_domains: [falcon-lm.github.io]
+categories: [language-reasoning, open-weight-llms]
+sources:
+  - slug: falcon-blog
+    name: Falcon LLM blog
+    kind: rss
+    url: https://falcon-lm.github.io/blog/index.xml
+    hosting: official_third_party
+    hosting_notes: >-
+      Hosted on GitHub Pages by the Falcon team. Official: falconllm.tii.ae links to its posts (checked
+      2026-12-20).
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 12 entries dated 2023-09-06 to 2026-10-06; 12 have a date and 12
+      a description. Posts announce Falcon models.
+    poll_interval_minutes: 360

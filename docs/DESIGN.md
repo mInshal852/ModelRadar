@@ -46,7 +46,8 @@ switcher, filter bar, announcement row, day-grouped feed, pagination, and shared
 - `first_seen_at` is never shown or used. Sorting is by publication date only.
 - Announcements no rule matched are labelled "Unclassified". Categories shown on a card are the
   announcement's own, or the company's when it has none. Counts come from real records.
-- The Models page always says the directory is not exhaustive and shows an honest empty state.
+- The Models page always says the directory is not exhaustive and shows an honest empty state
+  when none was detected.
 - Company marks are text monograms; no logos, images or external fonts.
 
 ## Navigation: why same-page changes use full page loads

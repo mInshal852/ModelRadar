@@ -1,9 +1,9 @@
 # RSS/Atom ingestion
 
 Phase 2 collects real announcements from the enabled RSS/Atom sources in `config/` and stores
-them in the `announcements` table. It does **not** scrape HTML, detect models, or use any LLM.
-New and changed announcements are classified by fixed rules; see
-[CLASSIFICATION.md](CLASSIFICATION.md). Every announcement keeps its original title and URL and links to the official source.
+them in the `announcements` table. It does **not** scrape HTML or use any LLM.
+New and changed announcements are classified and searched for model names by fixed rules; see
+[CLASSIFICATION.md](CLASSIFICATION.md) and [MODELS.md](MODELS.md). Every announcement keeps its original title and URL and links to the official source.
 
 Code: `worker/worker/ingest/` (`dates.py`, `entries.py`, `fetcher.py`, `store.py`,
 `runner.py`, `service.py`). Sources must first be loaded with `sync-config` (see

@@ -159,7 +159,8 @@ async def test_second_sync_changes_nothing(engine: AsyncEngine, make_config: Bui
 async def test_repeated_runs_never_duplicate_real_config(engine: AsyncEngine) -> None:
     config = load_config(REPO_CONFIG)
     first = await run_sync(engine, config)
-    assert first.sources.created == 11 and first.companies.created == 10
+    assert first.companies.created == len(config.companies)
+    assert first.sources.created == sum(len(c.sources) for c in config.companies)
     assert first.categories.created > 17  # 17 parents plus children
     ids_before = await _ids(engine)
 

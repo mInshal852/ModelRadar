@@ -67,19 +67,38 @@ def test_repository_config_is_valid() -> None:
     assert len(config.categories) == 17
 
 
-def test_repository_config_matches_the_approved_first_batch() -> None:
+def test_repository_config_matches_the_approved_sources() -> None:
     config = load_config(REPO_CONFIG)
     enabled = {s.slug for c in config.companies for s in c.sources if s.enabled}
     assert enabled == {
-        "google-deepmind-blog",
-        "google-ai-blog",
-        "mistral-news",
         "allen-ai-news",
-        "stability-ai-news",
-        "pika-blog",
-        "voyage-ai-blog",
         "anthropic-api-release-notes",
+        "apple-ml-research",
+        "bfl-release-notes",
+        "cohere-release-notes",
+        "eleutherai-blog",
+        "elevenlabs-blog",
+        "falcon-blog",
+        "google-ai-blog",
+        "google-deepmind-blog",
+        "h-company-newsroom",
+        "ibm-research-blog",
+        "kimi-platform-changelog",
+        "meta-newsroom-ai",
+        "microsoft-research-blog",
+        "mistral-news",
+        "mts-ai-news",
+        "nvidia-technical-blog",
         "openai-news",
+        "pika-blog",
+        "qwen-research",
+        "sarvam-blog",
+        "stability-ai-news",
+        "suno-blog",
+        "voyage-ai-blog",
+        "waymo-blog",
+        "yandex-cloud-blog",
+        "z-ai-new-releases",
     }
 
 

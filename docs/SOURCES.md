@@ -172,8 +172,53 @@ Companies are identified by `slug`, categories by `slug`, sources by (company, U
 database has no source slug column, so a source's `slug` exists only in the config. Changing a
 source's URL therefore creates a new row and leaves the old one (reported as a warning).
 
-## Current first batch
+## Current sources
 
-Ten official companies and eleven sources are configured; nine sources are enabled and two are
-disabled (OpenAI's developer feed, and Midjourney's feed, which now redirects to a login area). See `config/companies/` for each source's exact URL, hosting classification, scope,
+29 companies and 30 sources; 28 are enabled. See `config/companies/` for each source's URL,
 verification notes and relevance rules.
+
+| Country | Company | Source |
+|---|---|---|
+|  | Pika | Pika blog |
+|  | Voyage AI | Voyage AI blog |
+| AE | Technology Innovation Institute (Falcon) | Falcon LLM blog |
+| CA | Cohere | Cohere release notes |
+| CN | Moonshot AI (Kimi) | Kimi platform changelog |
+| CN | Alibaba Qwen | Qwen research blog |
+| CN | Zhipu AI (Z.ai) | Z.ai new model releases |
+| DE | Black Forest Labs | Black Forest Labs release notes |
+| FR | H Company | H Company newsroom |
+| FR | Mistral AI | Mistral AI news |
+| GB | Google DeepMind | Google DeepMind blog |
+| GB | Stability AI | Stability AI news |
+| IN | Sarvam AI | Sarvam AI blog |
+| RU | MWS AI (MTS) | MWS AI news |
+| RU | Yandex | Yandex Cloud blog (English) |
+| US | Allen Institute for AI | Ai2 news and research |
+| US | Anthropic | Claude Platform (API) release notes |
+| US | Apple | Apple Machine Learning Research |
+| US | EleutherAI | EleutherAI blog |
+| US | ElevenLabs | ElevenLabs blog |
+| US | Google | Google AI blog (The Keyword, AI topic) |
+| US | IBM | IBM Research blog |
+| US | Meta | Meta newsroom (AI topic) |
+| US | Microsoft | Microsoft Research blog |
+| US | Midjourney | Midjourney updates (disabled) |
+| US | NVIDIA | NVIDIA technical blog |
+| US | OpenAI | OpenAI developers site feed (disabled) |
+| US | OpenAI | OpenAI news |
+| US | Suno | Suno blog |
+| US | Waymo | Waymo blog |
+
+### Checked on 2026-12-20 and not added
+
+| Company | Reason |
+|---|---|
+| DeepSeek, MiniMax, Tencent Hunyuan, ByteDance Seed, Baidu, StepFun | no working official feed found |
+| Krutrim (India) | feed has only two entries |
+| Sber / GigaChat, T-Bank (Russia) | no feed found, or the site's certificate is not trusted by standard clients |
+| Ant Group (Ling) | feed is on Medium and no link from an official Ant site to it was found |
+| Sakana AI (Japan) | feed links are relative, which ingestion does not support |
+| xAI, Perplexity, Runway, Luma, AI21 | no feed found, or access refused (403), which is never bypassed |
+
+Several of these publish on GitHub or Hugging Face (Phase 8) or only as web pages (Phase 9).

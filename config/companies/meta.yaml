@@ -1,0 +1,28 @@
+slug: meta
+name: Meta
+website_url: https://www.meta.com
+country: US
+official_domains: [about.fb.com]
+categories: [language-reasoning, multimodal]
+sources:
+  - slug: meta-newsroom-ai
+    name: Meta newsroom (AI topic)
+    kind: rss
+    url: https://about.fb.com/news/tag/ai/feed/
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 10 entries dated 2026-11-06 to 2026-12-18; 10 have a date and 10
+      a description. Newsroom posts tagged AI. Many concern products or data centres, so the rules
+      keep only titles about Meta's AI models, assistant and research. They kept 8 of 10 entries.
+    poll_interval_minutes: 120
+    relevance_rules:
+      include_title_patterns:
+        - \bmuse\b
+        - \bllama\b
+        - \bsegment anything\b
+        - \bai (?:models?|research|agents?)\b
+        - \bopen[- ](?:source|weight)\b
+        - \bsuperintelligence\b

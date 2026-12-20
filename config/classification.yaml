@@ -31,6 +31,18 @@ model_names:
   - 'stable (?:audio|diffusion|video|image)(?: 4d)?(?: \d[\d.]*)?(?: open small)?'
   - 'pika (?:h\d(?: flex)?|music|sfx|soundtrack|speech|\d[\d.]*)'
   - '(?:voyage|rerank)[- ][\w.-]*\d(?:-\w+)?'
+  # Other companies
+  - 'qwen[\d.]*(?:-[\w.]+)*'
+  - 'glm-[\w.]+'
+  - '(?:sarvam(?:[- ](?:\d\w*|m|vision|audio|translate|dub)(?:[- ][\d.]+)?)(?: and \d+b)?|bulbul(?: v\d)?(?: flash)?|saaras v\d|mayura)'
+  - 'falcon[- ]?(?:\d\w*|h\d\w*|mamba|arabic|edge|ocr|emirati)(?:[- ](?:arabic|fp8))?'
+  - '(?:holo\d[\d.]*|holotron-?\d\w*)(?: \d+b)?'
+  - '(?:command (?:a\+?|r\+?|r7b)|(?:embed|rerank|parse|transcribe)(?: multimodal)?[- ]v?\d[\d.]*|cohere (?:parse|transcribe)|north (?:small|mini)|aya \w+)'
+  - 'flux (?:\d[\d.]*|video)'
+  - '(?:nvidia )?(?:nemotron|cosmos|alpamayo|codonfm) \d[\d.]*'
+  - 'granite (?:switch |vision |docling )?v?\d[\d.]*'
+  - 'eleven (?:v\d|lipsync|dubbing v[\d.]+|music|scribe)'
+  - '(?:suno )?v\d(?:\.\d)?'
 
 # First matching rule wins, so the order matters. Inside one rule every condition that is
 # present must hold (title AND description AND ...); within a list one match is enough.
@@ -41,6 +53,10 @@ kinds:
     description:
       - "^we(?:'ve)? (?:retired|deprecated|removed)\\b"
       - "^we announced the deprecation\\b"
+  - name: cohere-retirement
+    kind: deprecation
+    companies: [cohere]
+    title: ['\b(?:retirement|deprecations?)\b']
   - name: deprecation-in-title
     kind: deprecation
     title:
@@ -66,6 +82,51 @@ kinds:
     companies: [anthropic]
     title: ['^claude platform release notes']
 
+  - name: z-ai-new-model
+    kind: model_release
+    companies: [z-ai]
+    title: ['^\d{4}-\d\d-\d\d$']
+  - name: kimi-monthly-changelog
+    kind: update
+    companies: [moonshot-ai]
+    title: ['^\d{4}年\d+月$']
+  - name: flux-new-model
+    kind: model_release
+    companies: [black-forest-labs]
+    description: ['^(?:announcing )?(flux \d[\w. ]*?) \1 (?:is|gives)\b', '^flux [\d.]+ (?:image|video) post \S+ is now generally available', '^flux 3 - video with synchronized audio\b']
+  - name: flux-release-notes
+    kind: update
+    companies: [black-forest-labs]
+    title: ['^\w+ \d+, \d{4}$']
+  - name: qwen-new-model
+    kind: model_release
+    companies: [qwen]
+    title: ['^qwen[\w.-]*(?: suite)?:']
+    unless_title: ['^qwen-(?:scope|svg)\b']
+  - name: cohere-new-model
+    kind: model_release
+    companies: [cohere]
+    title:
+      - "^(?:announcing|meet)(?: the)?(?: cohere(?:'s)?)? (?:command|embed|rerank|north|parse|transcribe)\\b"
+      - '\b(?:model|vision),? is here\b'
+    unless_title: ['\bdeprecation', '\bfine-tuning\b']
+  - name: falcon-new-model
+    kind: model_release
+    companies: [tii]
+    title: ['^(?:introducing |welcome (?:to the )?)?falcon[\w -]*(?::|!)', '\bfalcon \w+ is here$', '^welcome (?:to the )?falcon\b']
+    unless_title: ['\bquantized\b']
+  - name: holo-new-model
+    kind: model_release
+    companies: [h-company]
+    title: ['^holo\d[\d.]*(?: \d+b)?(?::|$)', '^holotron']
+  - name: suno-new-model
+    kind: model_release
+    companies: [suno]
+    title: ['^introducing v\d', '^(?:suno )?v\d[\d.]*(?: and v[\w.-]+)?:']
+  - name: sarvam-new-model
+    kind: model_release
+    companies: [sarvam-ai]
+    title: ['^(?:introducing |open-sourcing )?(?:{model})(?:$|:| and|$)', '\bwith bulbul$']
   - name: model-introduced
     kind: model_release
     title:
@@ -73,8 +134,8 @@ kinds:
       - '^(?:stability ai )(?:introduces|releases|launches) {model}'
       - '^\w[\w .-]{0,25}: introducing {model}'
     unless_title:
-      - '\b(?:in|to|for|with) (?:the )?(?:chatgpt|codex|gemini|api|search|flow)\b(?! music)'
-      - '\b(?:app|plugin|api)\b'
+      - '\b(?:in|to|for|with) (?:the )?(?:chatgpt|codex|gemini|search|flow)\b(?! music)'
+      - '\b(?:app|plugin)\b'
       - '^introducing (?:agentic|computer use)'
   - name: model-name-as-headline
     kind: model_release
@@ -109,13 +170,18 @@ kinds:
       - '\bdatasets?\b'
   - name: research-tagged-by-the-source
     kind: research
-    companies: [openai, google]
+    companies: [openai, google, h-company, elevenlabs]
     feed_categories: ['Research', 'Publication', 'Google Research', 'Safety', 'Safety & Alignment']
     unless_title:
       - '\b(?:pricing|cost|costs|alternative|free trial)\b'
       - '\b(?:grants?|fund|funding|residency|fellowship|fellows|scholars|hackathon|contest|partnership|team|committee|council)\b'
       - '^(?:disrupting|operation)\b'
       - '\b(?:commitments?|our approach to|policy (?:recommendations?|proposals?|agenda)|campaign)\b'
+  - name: research-only-sources
+    kind: research
+    companies: [apple, microsoft, eleutherai]
+    title: ['\S']
+    unless_title: ['\b(?:retrospective|announcing|year in review|podcast)\b']
   - name: research-in-title
     kind: research
     title:
@@ -153,7 +219,7 @@ categories:
     title: ['\bcodex\b', '\bmistral (?:vibe|code)\b', '\bvibe\b', '\bantigravity\b', '\bcoding agents?\b', '\bagentic coding\b']
     text: ['\bcoding agents?\b']
   - category: image-generation
-    title: ['\bdall-?·?e\b', '\bnano banana\b', '\bimagen\b', '\bstable (?:diffusion|image)\b', '\bgpt-image', '\bimage generation\b']
+    title: ['\bqwen-image\b', '\bdall-?·?e\b', '\bnano banana\b', '\bimagen\b', '\bstable (?:diffusion|image)\b', '\bgpt-image', '\bimage generation\b']
     text: ['\b(?:image|text-to-image) (?:generation|model)\b', '\bgenerat\w+ images\b']
   - category: image-editing
     text: ['\bimage edit(?:ing|s)?\b', '\bedit images\b', '\b(?:in|out)painting\b']
@@ -195,11 +261,13 @@ categories:
     title: ['\bpoint-e\b', '\bshap-e\b', '\bstable video 4d\b']
     text: ['\b(?:3d|4d) (?:generation|asset|point clouds?|models? generation)\b']
   - category: robotics-embodied
-    title: ['\brobot(?:s|ic|ics)?\b', '\brobo(?:stral|track|\w*bench)\b']
+    title: ['\bqwen-(?:robot|vla)\w*', '\brobot(?:s|ic|ics)?\b', '\brobo(?:stral|track|\w*bench)\b']
     text: ['\brobot(?:s|ics)\b', '\bembodied\b', '\bvision-language-action\b']
   - category: protein-drug-discovery
     title: ['\balphafold\b', '\bgenebench\w*', '\bcellgemma\b']
     text: ['\bprotein(?:s)?\b', '\bdrug (?:discovery|candidates?)\b', '\bgenom(?:e|es|ic|ics)\b', '\bantimicrobial\b', '\bmolecul(?:e|es|ar)\b']
+  - category: autonomous-driving
+    title: ['\b(?:autonomous (?:driving|vehicles?)|waymo driver|self-driving|av)\b', '\bqwen-drive\b', '\balpamayo\b']
   - category: materials
     text: ['\bmaterials (?:science|discovery)\b']
   - category: weather-climate

@@ -1,0 +1,21 @@
+slug: moonshot-ai
+name: Moonshot AI (Kimi)
+website_url: https://www.kimi.com
+country: CN
+official_domains: [moonshot.ai]
+categories: [language-reasoning, agents-automation]
+sources:
+  - slug: kimi-platform-changelog
+    name: Kimi platform changelog
+    kind: rss
+    url: https://platform.kimi.com/docs/changelog/rss.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 15 entries dated 2026-09-16 to 2026-12-04; 15 have a date and 15
+      a description. Monthly digests in Chinese, titled by month, covering model launches, API changes
+      and retirements. An English feed was not found. The feed gives
+      most older digests the date 2026-09-16, which is not when they were written.
+    poll_interval_minutes: 240

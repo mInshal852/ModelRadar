@@ -1,0 +1,31 @@
+slug: yandex
+name: Yandex
+website_url: https://yandex.com
+country: RU
+official_domains: [yandex.cloud]
+categories: [language-reasoning, inference-platforms]
+sources:
+  - slug: yandex-cloud-blog
+    name: Yandex Cloud blog (English)
+    kind: rss
+    url: https://yandex.cloud/en/feed.rss
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 20 entries dated 2026-03-05 to 2026-09-24; 20 have a date and 20
+      a description; 10 distinct links. General cloud blog, each post listed twice with the same link.
+      The rules keep only AI-related titles. The English blog is updated less often than the Russian
+      one. They kept 4 of 20 entries.
+    poll_interval_minutes: 360
+    relevance_rules:
+      include_title_patterns:
+        - \bai\b
+        - \bagents?\b
+        - \b(?:language |neural |foundation )?models?\b
+        - \balice\b
+        - \byandexgpt\b
+      exclude_title_patterns:
+        - \bpricing\b
+        - \bfinancial\b

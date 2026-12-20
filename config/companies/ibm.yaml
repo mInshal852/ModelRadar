@@ -1,0 +1,28 @@
+slug: ibm
+name: IBM
+website_url: https://www.ibm.com
+country: US
+categories: [language-reasoning, data-enterprise-recommenders]
+sources:
+  - slug: ibm-research-blog
+    name: IBM Research blog
+    kind: rss
+    url: https://research.ibm.com/rss
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Feed inspected 2026-12-20: 20 entries dated 2026-11-30 to 2026-12-17; 20 have a date and 17
+      a description. Covers AI, quantum computing, semiconductors and general science. The rules keep
+      AI posts. They kept 10 of 20 entries.
+    poll_interval_minutes: 240
+    relevance_rules:
+      include_categories:
+        - AI
+        - AI Models
+        - Generative AI
+      exclude_categories:
+        - Quantum Software
+        - Quantum Hardware
+        - Semiconductors
