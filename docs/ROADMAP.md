@@ -12,6 +12,7 @@
 | 6 | Model detection: model names, versions, first-announced dates | Done |
 | 7 | More official RSS/Atom sources, including companies from China, India, Russia and other countries | Done |
 | 8 | Official non-blocked routes: Hugging Face API (15 companies) and GitHub releases (supported, no source added yet) | Done |
+| 8b | Older announcements, page by page: paged feeds, model lists and company sitemaps (Anthropic, Google and others) | Done |
 | 9 | HTML extraction in small gated batches (about 5-8 sources each) | Not started |
 | 10 | Frontend polish: Models, Categories, Dashboard, "new" indicator from publication date, **filter by country** (US, China, India, Russia, ...) | Not started |
 | 11 | Hardening: source-drift visibility, caching, performance, full browser tests | Not started |

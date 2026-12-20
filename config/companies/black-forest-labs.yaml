@@ -18,3 +18,19 @@ sources:
       a description. Titles are only dates; the description starts with the name of the model or feature.
       Links point to docs.bfl.ml, the company's other documentation domain.
     poll_interval_minutes: 120
+  - slug: bfl-blog
+    name: Black Forest Labs blog
+    kind: sitemap
+    url: https://bfl.ai/sitemap.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: the sitemap lists 33 matching pages and all were read once:
+      33 articles, the oldest from 2024-08-01. Title, date and summary come from the
+      page's structured data.
+    poll_interval_minutes: 720
+    extractor_config:
+      url_patterns:
+        - '^https://bfl\.ai/blog/[^/?]+$'

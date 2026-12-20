@@ -17,4 +17,5 @@ sources:
       title, link, date and description. The newest entry was 76 days old, so this source posts
       infrequently (roughly monthly); that is not treated as stale. Entries mix model and product
       announcements with company news such as funding. All links are on stability.ai.
+    history_page_param: page
     poll_interval_minutes: 240

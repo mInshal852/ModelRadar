@@ -135,6 +135,11 @@ def rules() -> ClassificationRules:
             "other",
         ),
         ("pika", "Pika vs Runway: pricing compared", None, ["Research"], "other"),
+        # Older posts.
+        ("anthropic", "Introducing Claude 2.1", None, [], "model_release"),
+        ("anthropic", "Claude 3.5 Sonnet on GitHub Copilot", None, [], "other"),
+        ("anthropic", "Introducing Claude Pro", None, [], "update"),
+        ("stability-ai", "Stable Diffusion 2.0 Release", None, [], "model_release"),
     ],
 )
 def test_kind_of_real_titles(

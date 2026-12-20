@@ -2,6 +2,8 @@ slug: qwen
 name: Alibaba Qwen
 website_url: https://qwen.ai
 country: CN
+# The team's former blog, kept for its older posts.
+official_domains: [qwenlm.github.io]
 categories: [language-reasoning, multimodal, open-weight-llms]
 sources:
   - slug: qwen-research
@@ -17,3 +19,19 @@ sources:
       a description. Posts announce Qwen models and research. The older qwenlm.github.io blog redirects
       readers to this site.
     poll_interval_minutes: 60
+  - slug: qwen-blog-2022-2025
+    name: Qwen blog (2022-2025)
+    kind: rss
+    url: https://qwenlm.github.io/blog/index.xml
+    hosting: official_third_party
+    hosting_notes: >-
+      The Qwen team's former blog on GitHub Pages; its home page forwards visitors to
+      qwen.ai/research.
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: 44 entries dated 2022-12-24 to 2025-09-22. Posts after that are on
+      qwen.ai.
+    discontinued: true
+    poll_interval_minutes: 10080

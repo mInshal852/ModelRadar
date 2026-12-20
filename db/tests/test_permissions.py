@@ -123,3 +123,15 @@ def test_worker_cannot_change_schema_or_truncate(conn: Connection) -> None:
 def test_migration_bookkeeping_is_owner_only(conn: Connection, role: str) -> None:
     _denied(conn, role, "SELECT * FROM alembic_version")
     _denied(conn, role, "UPDATE alembic_version SET version_num = 'x'")
+
+
+def test_the_list_of_older_pages_is_private_to_the_worker(conn: Connection) -> None:
+    source = insert_source(conn, insert_company(conn))
+    with conn.begin_nested():
+        conn.execute(text("SET LOCAL ROLE modelradar_worker"))
+        conn.execute(
+            text("INSERT INTO source_pages (source_id, url) VALUES (:s, 'https://a.test/1')"),
+            {"s": source},
+        )
+        conn.execute(text("RESET ROLE"))
+    _denied(conn, "modelradar_api", "SELECT * FROM source_pages")

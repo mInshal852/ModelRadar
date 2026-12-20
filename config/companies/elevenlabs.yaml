@@ -23,3 +23,20 @@ sources:
         - Research
       exclude_title_patterns:
         - ^how (?:to|our|x)
+  - slug: elevenlabs-archive
+    name: ElevenLabs blog (model posts)
+    kind: sitemap
+    url: https://elevenlabs.io/sitemap/articles__en.xml
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: the sitemap lists 39 matching pages and all were read once:
+      36 articles that the feed does not contain, the oldest from 2023-04-28. Only posts
+      whose address names a model are read. Title, date and summary come from the page's
+      structured data.
+    poll_interval_minutes: 720
+    extractor_config:
+      url_patterns:
+        - '^https://elevenlabs\.io/blog/(?:eleven-(?:multilingual|turbo|flash|lipsync|dubbing|music|v\d)|elevenlabs-comes-out-of-beta|introducing-(?:turbo|scribe|dubbing-v|music-v|elevenmusic$)|meet-(?:flash|scribe)|turbo-v|scribe-v|music-v|voice-design-v|sound-effects-v|sfx-v|v3-)[^/?]*$'

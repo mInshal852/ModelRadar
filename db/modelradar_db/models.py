@@ -296,4 +296,28 @@ class SyncRun(Base):
     error: Mapped[str | None] = mapped_column(Text)
 
 
+class SourcePage(Base):
+    """An older page of a source that was, or still has to be, read once."""
+
+    __tablename__ = "source_pages"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'done', 'failed')", name="ck_source_pages_status"),
+        UniqueConstraint("source_id", "url", name="uq_source_pages_source_url"),
+        Index(
+            "ix_source_pages_pending",
+            "source_id",
+            "id",
+            postgresql_where=text("status = 'pending'"),
+        ),
+    )
+
+    id: Mapped[int] = _id()
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id", ondelete="CASCADE"))
+    url: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default=text("'pending'"))
+    attempts: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    error: Mapped[str | None] = mapped_column(Text)
+    checked_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 EXPECTED_TABLES = frozenset(Base.metadata.tables)

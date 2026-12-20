@@ -59,6 +59,15 @@ def catalog() -> ModelCatalog:
         ("qwen", "Qwen3.6-35B-A3B: Agentic Coding Power", None, {"Qwen3.6-35B-A3B"}),
         ("suno", "Introducing v6", None, {"Suno v6"}),
         ("openai", "Introducing OpenAI Privacy Filter", None, set()),
+        ("anthropic", "Claude 2", None, {"Claude 2"}),
+        ("anthropic", "Claude 3.7 Sonnet and Claude Code", None, {"Claude 3.7 Sonnet"}),
+        (
+            "anthropic",
+            "Introducing computer use, a new Claude 3.5 Sonnet, and Claude 3.5 Haiku",
+            None,
+            {"Claude 3.5 Sonnet", "Claude 3.5 Haiku"},
+        ),
+        ("black-forest-labs", "FLUX.2: Frontier Visual Intelligence", None, {"FLUX.2"}),
         # Repository names are used whole.
         ("deepseek", "DeepSeek-V4.1-Flash-1214", None, {"DeepSeek-V4.1-Flash-1214"}),
         ("tencent", "Hy-MT3-30B-A3B", None, {"Hy-MT3-30B-A3B"}),

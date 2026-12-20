@@ -26,3 +26,20 @@ sources:
         - Quantum Software
         - Quantum Hardware
         - Semiconductors
+  - slug: ibm-research-archive
+    name: IBM Research blog (foundation model posts)
+    kind: sitemap
+    url: https://research.ibm.com/sitemap-0.xml
+    hosting: first_party
+    content_scope: mixed
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: the sitemap lists 50 matching pages and all were read once:
+      50 articles, the oldest from 2021-03-17. Only posts whose address names a
+      foundation model topic are read. Title, date and summary come from the page's
+      structured data.
+    poll_interval_minutes: 720
+    extractor_config:
+      url_patterns:
+        - '(?i)^https://research\.ibm\.com/blog/[^/?]*(?:granite|foundation-model|time-series|geospatial|prithvi|bamba|tspulse|speech-model|vision-model|language-model)[^/?]*$'

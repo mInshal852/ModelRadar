@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     # RSS/Atom ingestion (Phase 2)
     ingestion_enabled: bool = True
     ingestion_tick_seconds: int = 60
+    # Older announcements: pages read per source and round (0 turns it off).
+    history_pages_per_round: int = 10
     http_timeout_seconds: float = 20.0
     http_max_attempts: int = 3
     http_backoff_base_seconds: float = 2.0

@@ -25,3 +25,19 @@ sources:
       be read from the description, not the title. This is API release notes, not the Anthropic
       news page, which has no RSS feed.
     poll_interval_minutes: 60
+  - slug: anthropic-news
+    name: Anthropic news and research
+    kind: sitemap
+    url: https://www.anthropic.com/sitemap.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: the sitemap lists 519 matching pages and all were read once:
+      511 articles, dated 2021-05-28 to 2026-12; 8 overview pages without a date are
+      left out. Title, date and summary come from the page's structured data.
+    poll_interval_minutes: 720
+    extractor_config:
+      url_patterns:
+        - '^https://www\.anthropic\.com/(?:news|research|engineering)/[^/?]+$'

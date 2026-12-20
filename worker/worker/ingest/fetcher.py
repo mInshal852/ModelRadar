@@ -44,6 +44,7 @@ class FetchOutcome:
     last_modified: str | None = None
     error: str | None = None
     attempts: int = 1
+    next_link: str | None = None  # the server's own link to the next page, if any
 
 
 Sleep = Callable[[float], Awaitable[None]]
@@ -195,6 +196,7 @@ class FeedFetcher:
                         etag=response.headers.get("etag"),
                         last_modified=response.headers.get("last-modified"),
                         attempts=attempt,
+                        next_link=response.links.get("next", {}).get("url"),
                     )
                 last = FetchOutcome(
                     "error",

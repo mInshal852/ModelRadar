@@ -54,6 +54,7 @@ categories ──< company_categories >── companies ──< sources ──< 
 | `model_version_categories` | composite PK, cascade |
 | `announcement_models` | links announcements to model versions; `matched_text` records the literal text that matched |
 | `sync_runs` | one row per source sync attempt; counts default to 0; removed with their source |
+| `source_pages` | older pages of a source that were read (`done`, `failed`) or wait to be read (`pending`); worker only |
 
 Enumerations are `TEXT` columns with `CHECK` constraints. Indexes: publication date
 (`published_at DESC NULLS LAST`), company + date, source, kind, full-text (GIN on title and

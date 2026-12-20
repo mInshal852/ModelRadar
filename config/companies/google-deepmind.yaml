@@ -18,3 +18,19 @@ sources:
       stay NULL). All links are on deepmind.google. The feed carries no category tags. Entries are
       model, product and research posts.
     poll_interval_minutes: 60
+  - slug: google-deepmind-blog-archive
+    name: Google DeepMind blog (all posts)
+    kind: sitemap
+    url: https://deepmind.google/sitemap.xml
+    hosting: first_party
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: the sitemap lists 364 matching pages and all were read once:
+      317 articles that the feed does not contain, the oldest from 2016-02-24. Title,
+      date and summary come from the page's structured data.
+    poll_interval_minutes: 720
+    extractor_config:
+      url_patterns:
+        - '^https://deepmind\.google/blog/[^/?]+/?$'

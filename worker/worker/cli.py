@@ -4,6 +4,7 @@
     python -m worker.cli verify-sources  [--config-dir DIR] [--slug SLUG ...] [--include-disabled]
     python -m worker.cli sync-config     [--config-dir DIR]
     python -m worker.cli ingest          [--company SLUG] [--url URL] [--due-only]
+    python -m worker.cli history         [--company SLUG] [--pages N] [--all]
     python -m worker.cli classify        [--config-dir DIR] [--dry-run]
     python -m worker.cli sync-status
 
@@ -160,6 +161,47 @@ async def _ingest(args: argparse.Namespace, config: LoadedConfig) -> int:
     return 1 if totals["failed"] else 0
 
 
+async def _history(args: argparse.Namespace, config: LoadedConfig) -> int:
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from worker.config import get_settings
+    from worker.derive import DerivationRules
+    from worker.ingest.history import run_history
+    from worker.ingest.service import make_fetcher
+
+    settings = get_settings()
+    engine = create_async_engine(settings.database_url)
+    rules = DerivationRules(config.classification, config.models)
+    inserted = 0
+    try:
+        async with make_fetcher(settings) as fetcher:
+            while True:
+                reports = await run_history(
+                    engine, fetcher, rules, limit=args.pages, company=args.company
+                )
+                for r in reports:
+                    inserted += r.inserted
+                    print(
+                        f"{r.company:<20} read={r.read} inserted={r.inserted} "
+                        f"filtered={r.filtered} failed={r.failed} remaining={r.remaining}"
+                        + (f" error={r.error}" if r.error else ""),
+                        flush=True,
+                    )
+                if not args.all or not any(r.remaining and r.read for r in reports):
+                    break
+    finally:
+        await engine.dispose()
+    print(f"\n{inserted} older announcement(s) added")
+    return 0
+
+
+def cmd_history(args: argparse.Namespace) -> int:
+    config = _load(args.config_dir)
+    if config is None:
+        return 1
+    return asyncio.run(_history(args, config))
+
+
 def cmd_ingest(args: argparse.Namespace) -> int:
     config = _load(args.config_dir)
     if config is None:
@@ -250,6 +292,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ("verify-sources", cmd_verify, "fetch feeds and inspect their real content"),
         ("sync-config", cmd_sync, "idempotently load config into the database"),
         ("ingest", cmd_ingest, "synchronise enabled RSS/Atom sources now"),
+        ("history", cmd_history, "collect older announcements, page by page"),
         (
             "classify",
             cmd_classify,
@@ -266,6 +309,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             p.add_argument(
                 "--due-only", action="store_true", help="only sources whose poll interval elapsed"
             )
+        if name == "history":
+            p.add_argument("--company", help="only this company slug")
+            p.add_argument("--pages", type=int, default=10, help="pages per source and round")
+            p.add_argument("--all", action="store_true", help="continue until nothing is left")
         if name == "classify":
             p.add_argument("--dry-run", action="store_true", help="show the result, save nothing")
         if name == "verify-sources":

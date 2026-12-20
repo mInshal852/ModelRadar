@@ -160,6 +160,15 @@ async def _sync_categories(
     return ids
 
 
+def _options(source: SourceConfig) -> dict[str, Any] | None:
+    if source.history_page_param is None:
+        return source.extractor_config
+    options: dict[str, Any] = {"history_page_param": source.history_page_param}
+    if source.history_from:
+        options["history_from"] = source.history_from.isoformat()
+    return options
+
+
 def _source_values(source: SourceConfig) -> dict[str, Any]:
     verified_at = (
         dt.datetime.combine(source.verified_at, dt.time.min, tzinfo=dt.UTC)
@@ -185,7 +194,7 @@ def _source_values(source: SourceConfig) -> dict[str, Any]:
             if source.relevance_rules and not source.relevance_rules.is_empty()
             else None
         ),
-        "extractor_config": source.extractor_config,
+        "extractor_config": _options(source),
         "poll_interval_minutes": source.poll_interval_minutes,
         "ignore_robots_txt": source.ignore_robots_txt,
     }
