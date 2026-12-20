@@ -16,6 +16,9 @@ sources:
       Feed inspected 2026-12-20: 10 entries dated 2026-10-30 to 2026-12-14; 10 have a date and 10
       a description. Research blog posts and podcast episodes. The rules keep blog posts. Microsoft's
       product announcements are not in this feed. They kept 7 of 10 entries.
+    history_page_param: paged
+    # Before 2017 this blog was mostly about general computer science, education and events.
+    history_from: 2017-01-01
     poll_interval_minutes: 240
     relevance_rules:
       include_categories:

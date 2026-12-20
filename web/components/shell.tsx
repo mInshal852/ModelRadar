@@ -37,6 +37,7 @@ function QuickSearch() {
         className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint"
       />
       <input
+        suppressHydrationWarning
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}

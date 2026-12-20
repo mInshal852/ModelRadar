@@ -24,8 +24,8 @@ VerificationLevel = Literal["http_only", "content_sampled", "content_verified"]
 
 # Kinds that can be enabled; the others are configurable but must stay disabled until their
 # ingestion exists. `github` is a repository's official releases feed, `api` the public
-# Hugging Face API.
-INGESTIBLE_KINDS = frozenset({"rss", "atom", "github", "api"})
+# Hugging Face API, `sitemap` the articles listed in a company's own sitemap.
+INGESTIBLE_KINDS = frozenset({"rss", "atom", "github", "api", "sitemap"})
 
 # Shared platforms: being on them proves nothing, so a source there must belong to one of the
 # company's declared `accounts`.
@@ -106,6 +106,25 @@ class RelevanceRules(StrictModel):
         return not any(self.model_dump().values())
 
 
+class SitemapOptions(StrictModel):
+    """`extractor_config` of a sitemap source."""
+
+    # Regular expressions; only pages whose URL matches one are read.
+    url_patterns: list[str] = Field(min_length=1)
+    # Set to false when the site puts the same general text on every page.
+    descriptions: bool = True
+
+    @field_validator("url_patterns")
+    @classmethod
+    def _valid_regex(cls, patterns: list[str]) -> list[str]:
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                raise ValueError(f"invalid regular expression {pattern!r}: {exc}") from exc
+        return patterns
+
+
 class SourceConfig(StrictModel):
     slug: Slug
     name: str = Field(min_length=1)
@@ -122,6 +141,12 @@ class SourceConfig(StrictModel):
     disabled_reason: str | None = None
     relevance_rules: RelevanceRules | None = None
     extractor_config: dict[str, Any] | None = None
+    # Older posts: the query parameter with which the feed serves its further pages.
+    history_page_param: Literal["paged", "page"] | None = None
+    # Older posts than this are not collected (when the feed was about other topics then).
+    history_from: date | None = None
+    # The company stopped publishing here; the source is kept for its older posts.
+    discontinued: bool = False
     ignore_robots_txt: bool = False
     robots_override_reason: str | None = None
 
@@ -149,8 +174,14 @@ class SourceConfig(StrictModel):
             raise ValueError("ignore_robots_txt needs a robots_override_reason")
         if self.robots_override_reason and not self.ignore_robots_txt:
             raise ValueError("robots_override_reason is only valid with ignore_robots_txt: true")
-        if self.kind in INGESTIBLE_KINDS and self.extractor_config is not None:
-            raise ValueError("extractor_config does not apply to RSS/Atom sources")
+        if self.kind == "sitemap":
+            SitemapOptions.model_validate(self.extractor_config or {})
+        elif self.kind in INGESTIBLE_KINDS and self.extractor_config is not None:
+            raise ValueError(f"extractor_config does not apply to {self.kind} sources")
+        if self.history_page_param and self.kind not in {"rss", "atom"}:
+            raise ValueError("history_page_param applies to RSS/Atom sources only")
+        if self.history_from and not self.history_page_param:
+            raise ValueError("history_from needs history_page_param")
         return self
 
 

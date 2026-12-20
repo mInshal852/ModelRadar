@@ -79,7 +79,33 @@ the link is its page. There is no description. Copies of a model in another form
 The API gives no publication date, only the date the **repository was created**, which can be days or
 weeks before the public release. It is stored in `published_at` with `"date_basis":
 "repository_created"` in `metadata`, and the website shows "Repository created" before it.
-Only the 100 newest repositories are read.
+Each list holds 100 repositories; older ones are collected as described below.
+
+## Older announcements
+
+Feeds usually hold only the newest posts. `worker/worker/ingest/history.py` collects the older ones
+**page by page**: after each round of feeds the worker reads up to `HISTORY_PAGES_PER_ROUND` (10,
+`0` turns it off) waiting pages per source, until nothing is left. The website then shows them from
+the database, so opening an old page never waits for another site.
+
+- **Feeds** with `history_page_param` are followed (`?paged=2`, `3`, ...) until they end.
+- **Hugging Face** lists are followed through the API's own "next" links.
+- **`sitemap` sources:** the company's sitemap lists its articles, and each matching page is read
+  once. New articles are picked up the same way later. Title, date and summary come only from what
+  the page states in machine-readable form (JSON-LD, meta tags or its single main heading). A page
+  without a title is recorded as failed. A page without a date is an overview page, not an
+  announcement, and is left out.
+
+Progress is kept in the `source_pages` table (`pending`, `done`, `failed`), so nothing is read twice
+and a restart continues where it stopped. A missing article (404) is skipped. Any other refusal ends
+the round for that source, and a page is given up after three tries. Articles another source of the
+same company already delivered are not read again. Edits to an article that was already read are not
+noticed.
+
+```bash
+docker compose run --rm worker python -m worker.cli history --all               # everything now
+docker compose run --rm worker python -m worker.cli history --company anthropic
+```
 
 ## Duplicates and updates
 

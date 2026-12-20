@@ -18,7 +18,7 @@ model_names:
   # Anthropic
   - 'claude (?:opus|sonnet|haiku|fable|mythos) (?:\d[\d.]*|preview)'
   # Google
-  - 'gemini (?:omni(?: \d[\d.]*)?(?: flash)?|\d[\d.]*(?: \w+)?|helium|titanium|robotics[ -]?(?:er )?\d?[\d.]*|live \d|decision \d)'
+  - 'gemini (?:embedding(?: \d)?|omni(?: \d[\d.]*)?(?: flash)?|\d[\d.]*(?: \w+)?|helium|titanium|robotics[ -]?(?:er )?\d?[\d.]*|live \d|decision \d)'
   - '(?:embedding|diffusion|cell|med|shield)?gemma(?: \d\w*)?'
   - '(?:veo|imagen|lyria|genie|weathernext|nano banana) \d[\d.]*'
   - 'alpha(?:fold|genome|proof|evolve|earth)(?: \w+)?'
@@ -28,6 +28,9 @@ model_names:
   # Ai2
   - '(?:olmo|molmo|olmicro|olmoearth|molmoweb|olmocr|dr tulu|specter|hiro-ace)\w*(?: v?\d[\d.]*)?'
   # Stability AI, Pika, Voyage AI
+  - 'stable ?(?:lm|code|zephyr|vicuna|beluga|cascade|fast 3d)(?: (?:\d[\d.]*\w*|3b|instruct))*'
+  - 'sdxl(?: (?:\d[\d.]*|turbo))?'
+  - 'deepfloyd if'
   - 'stable (?:audio|diffusion|video|image)(?: 4d)?(?: \d[\d.]*)?(?: open small)?'
   - 'pika (?:h\d(?: flex)?|music|sfx|soundtrack|speech|\d[\d.]*)'
   - '(?:voyage|rerank)[- ][\w.-]*\d(?:-\w+)?'
@@ -38,7 +41,7 @@ model_names:
   - 'falcon[- ]?(?:\d\w*|h\d\w*|mamba|arabic|edge|ocr|emirati)(?:[- ](?:arabic|fp8))?'
   - '(?:holo\d[\d.]*|holotron-?\d\w*)(?: \d+b)?'
   - '(?:command (?:a\+?|r\+?|r7b)|(?:embed|rerank|parse|transcribe)(?: multimodal)?[- ]v?\d[\d.]*|cohere (?:parse|transcribe)|north (?:small|mini)|aya \w+)'
-  - 'flux (?:\d[\d.]*|video)'
+  - 'flux[. ](?:\d[\d.]*|video)'
   - '(?:nvidia )?(?:nemotron|cosmos|alpamayo|codonfm) \d[\d.]*'
   - 'granite (?:switch |vision |docling )?v?\d[\d.]*'
   - 'eleven (?:v\d|lipsync|dubbing v[\d.]+|music|scribe)'
@@ -81,6 +84,13 @@ kinds:
     description:
       - "^we(?:'ve)? (?:launched|announced) {model}"
       - "^{model},? (?:our [^.]{0,60} )?is (?:now|also )?\\s?available"
+  - name: anthropic-news-model-launch
+    kind: model_release
+    companies: [anthropic]
+    title:
+      - '^(?:introducing )?claude (?:\d[\d.]*(?: (?:opus|sonnet|haiku))?|(?:opus|sonnet|haiku|fable|mythos) \d[\d.]*)(?:$|:| and claude\b)'
+      - '^introducing computer use, a new claude \d'
+      - '^introducing the next generation of claude$'
   - name: anthropic-release-notes
     kind: update
     companies: [anthropic]
@@ -98,15 +108,41 @@ kinds:
     kind: model_release
     companies: [black-forest-labs]
     description: ['^(?:announcing )?(flux \d[\w. ]*?) \1 (?:is|gives)\b', '^flux [\d.]+ (?:image|video) post \S+ is now generally available', '^flux 3 - video with synchronized audio\b']
+  - name: flux-in-another-product
+    kind: update
+    companies: [black-forest-labs]
+    title: ['^flux[\w. ]* (?:is )?now (?:in|on)\b']
+  - name: flux-blog-new-model
+    kind: model_release
+    companies: [black-forest-labs]
+    title: ['^flux\.\d[\w. ]*(?:\[\w+\])?(?::| - )', '^flux \d (?:image|video)(?: klein)?$']
   - name: flux-release-notes
     kind: update
     companies: [black-forest-labs]
     title: ['^\w+ \d+, \d{4}$']
+  - name: openai-images-new-model
+    kind: model_release
+    companies: [openai]
+    title: ['^introducing (?:chatgpt )?images \d']
   - name: qwen-new-model
     kind: model_release
     companies: [qwen]
     title: ['^qwen[\w.-]*(?: suite)?:']
     unless_title: ['^qwen-(?:scope|svg)\b']
+  - name: qwen-former-blog-new-model
+    kind: model_release
+    companies: [qwen]
+    title: ['^hello qwen\d', '^(qwen[\d.]+ \w+)! \1!']
+  - name: stability-new-model
+    kind: model_release
+    companies: [stability-ai]
+    title:
+      - '^stable diffusion(?: v?\d[\d.]*)?(?: public)? (?:release|launch)\b'
+      - '^stability ai launches (?:the first of its stable lm|sdxl)\b'
+  - name: elevenlabs-new-model
+    kind: model_release
+    companies: [elevenlabs]
+    title: ['^eleven multilingual v\d$', '^(?:turbo|flash|scribe) v\d[\d.]* is here\b']
   - name: cohere-new-model
     kind: model_release
     companies: [cohere]
@@ -225,11 +261,30 @@ categories:
     text: ['\bcoding agents?\b']
   - category: image-generation
     feed_categories: [text-to-image]
-    title: ['\bqwen-image\b', '\bdall-?·?e\b', '\bnano banana\b', '\bimagen\b', '\bstable (?:diffusion|image)\b', '\bgpt-image', '\bimage generation\b']
+    title:
+      - '\bqwen-image\b'
+      - '\bdall-?·?e\b'
+      - '\bnano banana\b'
+      - '\bimagen\b'
+      - '\bstable (?:diffusion|image)\b'
+      - '\bsdxl\b'
+      - '\bgpt-image'
+      - '\b(?:chatgpt|introducing) images \d'
+      - '\bhunyuan-?image\b'
+      - '\bminimax-h3-image\b'
+      - '\bflux(?:\b|\d)(?!.*\b(?:video|mimic|world models)\b)'
+      - '\bimage generation\b'
+      - '\btext[- ]to[- ]image\b'
     text: ['\b(?:image|text-to-image) (?:generation|model)\b', '\bgenerat\w+ images\b']
+  - category: diffusion-models
+    title: ['\bstable diffusion\b', '\bsdxl\b']
+    text: ['\b(?:text-to-image|image|latent) diffusion\b']
   - category: image-editing
     feed_categories: [image-to-image]
     text: ['\bimage edit(?:ing|s)?\b', '\bedit images\b', '\b(?:in|out)painting\b']
+  - category: text-image-to-video
+    feed_categories: [text-to-video, image-to-video]
+    title: ['\b(?:text|image)[ -]to[ -]video\b', '\bstable video diffusion\b']
   - category: video-generation
     feed_categories: [text-to-video, image-to-video]
     title: ['\bsora\b', '\bveo\b', '\bstable video\b', '\bgemini omni\b', '\bpika h3\b', '\b(?:text|image)[ -]to[ -]video\b']

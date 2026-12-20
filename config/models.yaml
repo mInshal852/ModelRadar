@@ -14,16 +14,17 @@ companies:
     - { slug: gpt-oss, name: gpt-oss, pattern: 'gpt-oss(?:-safeguard|-\d+b)?' }
     - { slug: gpt-live, name: GPT-Live, pattern: 'GPT-Live(?:-\d[\d.]*)?' }
     - { slug: gpt-realtime, name: gpt-realtime, pattern: 'gpt-realtime(?:-\d[\d.]*)?' }
-    - { slug: gpt-image, name: GPT Image, pattern: 'GPT-Image-\d[\d.]*' }
+    - { slug: gpt-image, name: GPT Image, pattern: 'GPT-Image-\d[\d.]*|ChatGPT Images \d[\d.]*|(?<=^Introducing )Images \d[\d.]*' }
     - { slug: gpt-rosalind, name: GPT-Rosalind, pattern: 'GPT-Rosalind' }
     - { slug: o-series, name: o-series, pattern: '\bo[1-9]', variants: [mini, preview, pro] }
     - { slug: dall-e, name: DALL·E, pattern: 'DALL·E(?: \d)?' }
     - { slug: sora, name: Sora, pattern: 'Sora(?: \d)?' }
     - { slug: whisper, name: Whisper, pattern: 'Whisper' }
   anthropic:
-    - { slug: claude-opus, name: Claude Opus, pattern: 'Claude Opus \d[\d.]*' }
-    - { slug: claude-sonnet, name: Claude Sonnet, pattern: 'Claude Sonnet \d[\d.]*' }
-    - { slug: claude-haiku, name: Claude Haiku, pattern: 'Claude Haiku \d[\d.]*' }
+    - { slug: claude, name: Claude, pattern: 'Claude (?:Instant(?: \d[\d.]*)?|\d[\d.]*+)(?! ?(?:Opus|Sonnet|Haiku)\b)(?![\w-])' }
+    - { slug: claude-opus, name: Claude Opus, pattern: 'Claude (?:Opus \d[\d.]*|\d[\d.]*+ Opus)' }
+    - { slug: claude-sonnet, name: Claude Sonnet, pattern: 'Claude (?:Sonnet \d[\d.]*|\d[\d.]*+ Sonnet)' }
+    - { slug: claude-haiku, name: Claude Haiku, pattern: 'Claude (?:Haiku \d[\d.]*|\d[\d.]*+ Haiku)' }
     - { slug: claude-fable, name: Claude Fable, pattern: 'Claude Fable \d[\d.]*' }
     - { slug: claude-mythos, name: Claude Mythos, pattern: 'Claude Mythos (?:\d[\d.]*|Preview)' }
   google-deepmind: &google
@@ -57,7 +58,8 @@ companies:
     - { slug: hiro-ace, name: HiRO-ACE, pattern: 'HiRO-ACE(?:v\d)?' }
   stability-ai:
     - { slug: stable-audio, name: Stable Audio, pattern: 'Stable Audio (?:\d[\d.]*|Open Small)' }
-    - { slug: stable-diffusion, name: Stable Diffusion, pattern: 'Stable Diffusion \d[\d.]*' }
+    - { slug: stable-diffusion, name: Stable Diffusion, pattern: 'Stable Diffusion v?\d[\d.]*|SDXL(?: (?:\d[\d.]*|Turbo))?' }
+    - { slug: stable-lm, name: Stable LM, pattern: 'Stable ?(?:LM|Code|Zephyr|Beluga|Vicuna)(?: (?:\d[\d.]*\w*|Instruct))*' }
     - { slug: stable-video, name: Stable Video, pattern: 'Stable Video 4D \d[\d.]*' }
   pika:
     - { slug: pika, name: Pika, pattern: 'Pika (?:H\d(?: Flex)?|Music|SFX|Soundtrack|Speech|\d[\d.]*)' }
@@ -89,7 +91,7 @@ companies:
     - { slug: cohere-audio-documents, name: Parse and Transcribe, prefix: 'Cohere ', pattern: 'Cohere (?:Parse|Transcribe)(?: Arabic| \d[\d.]*)?(?: Nano)?|\bTranscribe \d(?: Nano)?' }
     - { slug: aya, name: Aya, pattern: 'Aya (?:Vision|Expanse)' }
   black-forest-labs:
-    - { slug: flux, name: FLUX, pattern: 'FLUX \d[\d.]*(?: (?:Image|Video)(?: Klein)?)?' }
+    - { slug: flux, name: FLUX, pattern: 'FLUX[. ]\d[\d.]*(?: (?:Image|Video)(?: Klein)?)?' }
   nvidia:
     - { slug: nemotron, name: Nemotron, pattern: 'Nemotron \d[\d.]*(?: (?:Decision|Super VL|Super|Nano|Ultra|Transcribe))?', announced: ['^NVIDIA {name} brings'] }
   ibm:

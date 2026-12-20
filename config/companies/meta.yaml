@@ -17,6 +17,7 @@ sources:
       Feed inspected 2026-12-20: 10 entries dated 2026-11-06 to 2026-12-18; 10 have a date and 10
       a description. Newsroom posts tagged AI. Many concern products or data centres, so the rules
       keep only titles about Meta's AI models, assistant and research. They kept 8 of 10 entries.
+    history_page_param: paged
     poll_interval_minutes: 120
     relevance_rules:
       include_title_patterns:

@@ -135,6 +135,20 @@ def rules() -> ClassificationRules:
             "other",
         ),
         ("pika", "Pika vs Runway: pricing compared", None, ["Research"], "other"),
+        # Older posts.
+        ("anthropic", "Introducing Claude 2.1", None, [], "model_release"),
+        ("anthropic", "Claude 3.5 Sonnet on GitHub Copilot", None, [], "other"),
+        ("anthropic", "Introducing Claude Pro", None, [], "update"),
+        ("stability-ai", "Stable Diffusion 2.0 Release", None, [], "model_release"),
+        ("openai", "Introducing ChatGPT Images 2.5", None, [], "model_release"),
+        ("openai", "Introducing ChatGPT Pro", None, [], "update"),
+        (
+            "black-forest-labs",
+            "FLUX.1 Kontext now in Adobe Photoshop: Powering Every Pixel",
+            None,
+            [],
+            "update",
+        ),
     ],
 )
 def test_kind_of_real_titles(
@@ -160,6 +174,11 @@ def test_kind_of_real_titles(
         ("Gemini Robotics 2 brings whole body intelligence", {"robotics-embodied"}, set()),
         ("GPT-4o System Card", {"safety-evaluation"}, {"frontier-llms"}),
         ("Introducing WeatherNext 3", {"weather-climate"}, set()),
+        ("FLUX.2: Frontier Visual Intelligence", {"image-generation"}, set()),
+        ("Introducing FLUX 3.1 Video", set(), {"image-generation"}),
+        ("HunyuanImage-3.0-Instruct", {"image-generation"}, set()),
+        ("Introducing ChatGPT Images 2.5", {"image-generation"}, set()),
+        ("Introducing Stable Diffusion 3.5", {"image-generation", "diffusion-models"}, set()),
         ("Mistral x HUMAIN", set(), {"frontier-llms", "open-weight-llms"}),
     ],
 )

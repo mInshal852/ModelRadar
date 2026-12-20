@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from worker.config import Settings
 from worker.derive import DerivationRules, derive
 from worker.ingest.fetcher import FeedFetcher, FetchSettings
+from worker.ingest.history import HistoryReport, run_history
 from worker.ingest.runner import IngestReport, run_sources
 from worker.sources.loader import validate_config_dir
 
@@ -43,6 +44,20 @@ def log_report(report: IngestReport) -> None:
         report.store.updated,
         report.filtered,
         report.invalid,
+        f" error={report.error}" if report.error else "",
+    )
+
+
+def log_history(report: HistoryReport) -> None:
+    logger.info(
+        "%s [%s] older posts: read=%d inserted=%d filtered=%d failed=%d remaining=%d%s",
+        report.company,
+        report.url,
+        report.read,
+        report.inserted,
+        report.filtered,
+        report.failed,
+        report.remaining,
         f" error={report.error}" if report.error else "",
     )
 
@@ -80,7 +95,8 @@ async def derive_all(engine: AsyncEngine, rules: DerivationRules) -> bool:
 
 
 async def ingestion_loop(engine: AsyncEngine, settings: Settings, stop: asyncio.Event) -> None:
-    """Every tick, synchronise the sources whose poll interval has elapsed.
+    """Every tick, synchronise the sources whose poll interval has elapsed, then read a few
+    pages of older announcements.
 
     Once after starting, kinds, categories and models are recomputed with the current rules, so a
     rule change takes effect when the worker restarts.
@@ -95,6 +111,10 @@ async def ingestion_loop(engine: AsyncEngine, settings: Settings, stop: asyncio.
             async with make_fetcher(settings) as fetcher:
                 for report in await run_sources(engine, fetcher, only_due=True, derivation=rules):
                     log_report(report)
+                if settings.history_pages_per_round > 0:
+                    limit = settings.history_pages_per_round
+                    for history in await run_history(engine, fetcher, rules, limit=limit):
+                        log_history(history)
         except Exception:
             logger.exception("ingestion round failed; will retry next tick")
         with contextlib.suppress(TimeoutError):

@@ -17,10 +17,11 @@ from urllib.robotparser import RobotFileParser
 import feedparser
 import httpx
 
+from worker.ingest.article import parse_article, sitemap_urls
 from worker.ingest.dates import parse_entry_date
 from worker.ingest.hub import hub_models
 from worker.sources.relevance import is_relevant
-from worker.sources.schema import SourceConfig, host_matches
+from worker.sources.schema import SitemapOptions, SourceConfig, host_matches
 
 USER_AGENT = (
     "ModelRadar/0.1 (+https://github.com/mInshal852/ModelRadar; read-only source verification)"
@@ -230,7 +231,7 @@ def _judge(report: VerificationReport, stats: FeedStats, source: SourceConfig) -
         (report.problems if share > 0.5 else report.warnings).append(message)
 
     if stats.newest_age_days is not None:
-        if stats.newest_age_days > STALE_FAIL_DAYS:
+        if stats.newest_age_days > STALE_FAIL_DAYS and not source.discontinued:
             report.problems.append(f"stale: newest entry is {stats.newest_age_days} days old")
         elif stats.newest_age_days > STALE_WARN_DAYS:
             report.warnings.append(f"newest entry is {stats.newest_age_days} days old")
@@ -273,10 +274,39 @@ def verify_source(
     if fetched.status != 200:
         report.problems.append(f"HTTP {fetched.status}")
         return report
+    if source.kind == "sitemap":
+        return _verify_sitemap(client, source, fetched.content, report)
     inspected = inspect_feed(fetched.content, source, company_domains, now)
     inspected.http_status = fetched.status
     inspected.content_type = fetched.content_type
     return inspected
+
+
+def _verify_sitemap(
+    client: httpx.Client, source: SourceConfig, content: bytes, report: VerificationReport
+) -> VerificationReport:
+    """Count the matching pages and read three of them."""
+    options = SitemapOptions.model_validate(source.extractor_config or {})
+    urls = sitemap_urls(content, source.url, options.url_patterns)
+    if not urls:
+        report.problems.append(
+            "not a sitemap of pages" if urls is None else "no page matches url_patterns"
+        )
+        return report
+    stats = FeedStats(entries=len(urls), feed_version="sitemap")
+    stats.link_hosts = {(urlparse(source.url).hostname or ""): len(urls)}
+    report.stats = stats
+    samples = list(dict.fromkeys([urls[0], urls[len(urls) // 2], urls[-1]]))
+    for url in samples:
+        page = fetch_feed(client, url, ignore_robots=source.ignore_robots_txt)
+        entry = parse_article(page.content, url) if page.status == 200 else None
+        if entry is None:
+            report.problems.append(f"no title could be read from {url}")
+        elif entry.published_at is None:
+            report.warnings.append(f"no publication date on {url}")
+    report.warnings.append(f"{len(samples)} of {len(urls)} pages were opened")
+    report.verdict = "fail" if report.problems else "pass_with_warnings"
+    return report
 
 
 def make_client() -> httpx.Client:

@@ -51,14 +51,17 @@ sources:
 | `poll_interval_minutes` | yes | 15 to 10080. Used by the later scheduler |
 | `enabled` / `disabled_reason` | no (default enabled) | A disabled source needs a reason |
 | `relevance_rules` | no | See "Relevance rules" |
-| `extractor_config` | HTML sources only | Reserved for the later HTML phase; not allowed on RSS/Atom |
+| `extractor_config` | for `sitemap` | `url_patterns`: regular expressions for the pages to read. `descriptions: false` when the site puts the same text on every page |
+| `history_page_param` | no | `paged` or `page`, when the feed serves older posts that way |
+| `history_from` | no | date; older posts are not collected, for feeds that had other topics then |
+| `discontinued` | no | `true` for a former blog kept for its older posts (old entries are then no error) |
 
 Rules enforced by validation:
 
 - **Official domains:** a source's host must equal, or be a subdomain of, the company's
   `website_url` domain or one of its `official_domains`. Add an `official_domains` entry only for
   domains the company really owns (for example `claude.com` for Anthropic's platform docs).
-- **What can be enabled:** `rss`, `atom`, `github` and `api`. `sitemap`, `html` and `manual` sources may
+- **What can be enabled:** `rss`, `atom`, `github`, `api` and `sitemap`. `html` and `manual` sources may
   be listed, but must be `enabled: false` until their ingestion exists.
 - Unique company slugs, source slugs and source URLs (URLs are compared ignoring case of the
   host, fragments and trailing slashes); every category must exist.
@@ -192,7 +195,7 @@ source's URL therefore creates a new row and leaves the old one (reported as a w
 
 ## Current sources
 
-44 companies and 45 sources; 43 are enabled. See `config/companies/` for each source's URL,
+44 companies and 52 sources; 50 are enabled. See `config/companies/` for each source's URL,
 verification notes and relevance rules.
 
 | Country | Company | Source |
@@ -202,6 +205,7 @@ verification notes and relevance rules.
 | AE | Technology Innovation Institute (Falcon) | Falcon LLM blog |
 | CA | Cohere | Cohere release notes |
 | CN | Alibaba Qwen | Qwen research blog |
+| CN | Alibaba Qwen | Qwen blog (2022-2025) |
 | CN | Baidu | Hugging Face models (`baidu`) |
 | CN | DeepSeek | Hugging Face models (`deepseek-ai`) |
 | CN | MiniMax | Hugging Face models (`MiniMaxAI`) |
@@ -211,9 +215,11 @@ verification notes and relevance rules.
 | CN | Xiaomi (MiMo) | Hugging Face models (`XiaomiMiMo`) |
 | CN | Zhipu AI (Z.ai) | Z.ai new model releases |
 | DE | Black Forest Labs | Black Forest Labs release notes |
+| DE | Black Forest Labs | Black Forest Labs blog |
 | FR | H Company | H Company newsroom |
 | FR | Mistral AI | Mistral AI news |
 | GB | Google DeepMind | Google DeepMind blog |
+| GB | Google DeepMind | Google DeepMind blog (all posts) |
 | GB | Stability AI | Stability AI news |
 | IL | AI21 Labs | Hugging Face models (`ai21labs`) |
 | IN | Sarvam AI | Sarvam AI blog |
@@ -228,11 +234,15 @@ verification notes and relevance rules.
 | RU | Yandex | Yandex Cloud blog (English) |
 | US | Allen Institute for AI | Ai2 news and research |
 | US | Anthropic | Claude Platform (API) release notes |
+| US | Anthropic | Anthropic news and research |
 | US | Apple | Apple Machine Learning Research |
 | US | EleutherAI | EleutherAI blog |
 | US | ElevenLabs | ElevenLabs blog |
+| US | ElevenLabs | ElevenLabs blog (model posts) |
 | US | Google | Google AI blog (The Keyword, AI topic) |
+| US | Google | Google blog (AI topics, all posts) |
 | US | IBM | IBM Research blog |
+| US | IBM | IBM Research blog (foundation model posts) |
 | US | Liquid AI | Hugging Face models (`LiquidAI`) |
 | US | Meta | Meta newsroom (AI topic) |
 | US | Microsoft | Microsoft Research blog |
@@ -254,5 +264,8 @@ verification notes and relevance rules.
 | Ant Group (Ling) | feed is on Medium and no link from an official Ant site to it was found |
 | Sakana AI (Japan) | feed links are relative, which ingestion does not support |
 | Perplexity, Runway, Luma | no feed found, or access refused (403), which is never bypassed |
+
+Older posts could not be collected for Allen AI and Apple (their pages state no date in
+machine-readable form), or for Kimi, Z.ai, Cohere and Suno beyond what their feeds contain.
 
 Some of these publish only as web pages (Phase 9).

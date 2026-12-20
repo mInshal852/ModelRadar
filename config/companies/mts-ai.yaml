@@ -15,4 +15,5 @@ sources:
     verification_notes: >-
       Feed inspected 2026-12-20: 8 entries dated 2026-11-03 to 2026-12-03; 8 have a date and 8 a description.
       Company and research news, in Russian only.
+    history_page_param: paged
     poll_interval_minutes: 360

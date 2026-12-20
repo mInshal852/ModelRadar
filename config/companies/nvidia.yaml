@@ -17,6 +17,7 @@ sources:
       a description. Large developer blog; most posts are tutorials and GPU programming. The rules
       keep titles that name NVIDIA's AI models or discuss open, world or foundation models. They kept
       13 of 100 entries.
+    history_page_param: paged
     poll_interval_minutes: 120
     relevance_rules:
       include_title_patterns:

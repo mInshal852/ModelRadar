@@ -42,7 +42,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>
+      {/* Browser extensions add attributes to <body> before React starts; that is not an error. */}
+      <body suppressHydrationWarning>
         <AppShell footer={<SidebarFooter />}>{children}</AppShell>
       </body>
     </html>

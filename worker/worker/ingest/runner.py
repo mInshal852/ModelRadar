@@ -12,6 +12,8 @@ Safety properties:
 
 import datetime as dt
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -19,6 +21,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from worker.derive import DerivationRules, derive
+from worker.ingest.article import sitemap_urls
 from worker.ingest.entries import ParseResult, parse_feed
 from worker.ingest.fetcher import FeedFetcher, FetchOutcome
 from worker.ingest.hub import parse_hub
@@ -48,6 +51,11 @@ class SourceRow:
     relevance_rules_raw: Any
     last_run_started: dt.datetime | None
     ignore_robots_txt: bool = False
+    options: dict[str, Any] = field(default_factory=dict)  # sources.extractor_config
+
+    def has_history(self) -> bool:
+        """Whether older announcements can be collected page by page."""
+        return self.kind in {"api", "sitemap"} or "history_page_param" in self.options
 
     def relevance_rules(self) -> RelevanceRules | None:
         raw = self.relevance_rules_raw
@@ -67,6 +75,7 @@ class IngestReport:
     invalid: int = 0
     filtered: int = 0
     duplicates_in_feed: int = 0
+    queued: int = 0  # sitemap pages still to be read
     store: StoreResult = field(default_factory=StoreResult)
     error: str | None = None
     warnings: list[str] = field(default_factory=list)
@@ -82,7 +91,7 @@ async def load_sources(
     query = (
         "SELECT s.id, s.company_id, c.slug AS company_slug, s.name, s.kind, s.url, "
         "s.poll_interval_minutes, s.etag, s.last_modified, s.status, s.consecutive_failures, "
-        "s.relevance_rules, s.ignore_robots_txt, "
+        "s.relevance_rules, s.ignore_robots_txt, s.extractor_config, "
         "(SELECT max(r.started_at) FROM sync_runs r WHERE r.source_id = s.id) "
         "AS last_run_started FROM sources s JOIN companies c ON c.id = s.company_id "
         "WHERE s.kind = ANY(:kinds) AND s.status IS DISTINCT FROM 'disabled' "
@@ -115,9 +124,14 @@ async def load_sources(
             relevance_rules_raw=r["relevance_rules"],
             last_run_started=r["last_run_started"],
             ignore_robots_txt=r["ignore_robots_txt"],
+            options=_options(r["extractor_config"]),
         )
         for r in rows
     ]
+
+
+def _options(raw: Any) -> dict[str, Any]:
+    return (json.loads(raw) if isinstance(raw, str) else raw) or {}
 
 
 def is_due(source: SourceRow, now: dt.datetime) -> bool:
@@ -149,6 +163,20 @@ async def _unlock(conn: AsyncConnection, source_id: int) -> None:
     await conn.execute(
         text("SELECT pg_advisory_unlock(:ns, :id)"), {"ns": LOCK_NAMESPACE, "id": source_id}
     )
+
+
+@asynccontextmanager
+async def source_lock(engine: AsyncEngine, source_id: int) -> AsyncIterator[bool]:
+    """Hold the source's lock; yields False when another worker has it."""
+    async with engine.connect() as conn:
+        conn = await conn.execution_options(isolation_level="AUTOCOMMIT")
+        if not await _try_lock(conn, source_id):
+            yield False
+            return
+        try:
+            yield True
+        finally:
+            await _unlock(conn, source_id)
 
 
 async def _start_run(engine: AsyncEngine, source_id: int) -> int:
@@ -226,16 +254,12 @@ async def ingest_source(
 ) -> IngestReport:
     report = IngestReport(url=source.url, company=source.company_slug, outcome="failed")
 
-    async with engine.connect() as lock_conn:
-        lock_conn = await lock_conn.execution_options(isolation_level="AUTOCOMMIT")
-        if not await _try_lock(lock_conn, source.id):
+    async with source_lock(engine, source.id) as locked:
+        if not locked:
             report.outcome = "skipped_locked"
             report.error = "another worker is already synchronising this source"
             return report
-        try:
-            return await _ingest_locked(engine, fetcher, source, report, derivation)
-        finally:
-            await _unlock(lock_conn, source.id)
+        return await _ingest_locked(engine, fetcher, source, report, derivation)
 
 
 async def _ingest_locked(
@@ -278,7 +302,9 @@ async def _ingest_locked(
                 await _finish_success(conn, run_id, source, outcome, 0, 0, 0)
                 return report
 
-            parsed = _parse(source, outcome.content, rules)
+            if source.kind == "sitemap":
+                return await _ingest_sitemap(conn, run_id, source, outcome, report)
+            parsed = parse_content(source, outcome.content, rules)
             if not parsed.recognised:
                 raise _FeedRejected(parsed.problems[0])
             stored = await store_entries(conn, source.company_id, source.id, parsed.entries)
@@ -303,7 +329,27 @@ async def _ingest_locked(
         return await fail(outcome.status, f"processing failed: {type(exc).__name__}: {exc}")
 
 
-def _parse(source: "SourceRow", content: bytes, rules: RelevanceRules | None) -> ParseResult:
+async def _ingest_sitemap(
+    conn: AsyncConnection,
+    run_id: int,
+    source: SourceRow,
+    outcome: FetchOutcome,
+    report: IngestReport,
+) -> IngestReport:
+    """Queue the articles listed in a sitemap; they are read one by one by the history step."""
+    from worker.ingest.history import queue_articles
+
+    urls = sitemap_urls(outcome.content, source.url, source.options.get("url_patterns", []))
+    if not urls:
+        raise _FeedRejected("the sitemap lists no matching pages")
+    report.queued = await queue_articles(conn, source, urls)
+    report.found = len(urls)
+    await _finish_success(conn, run_id, source, outcome, len(urls), 0, 0)
+    report.outcome = "success"
+    return report
+
+
+def parse_content(source: "SourceRow", content: bytes, rules: RelevanceRules | None) -> ParseResult:
     if source.kind == "api":
         return parse_hub(content, source.url, rules)
     return parse_feed(content, rules)

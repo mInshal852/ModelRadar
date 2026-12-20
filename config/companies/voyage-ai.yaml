@@ -16,4 +16,5 @@ sources:
       the latest 10), newest 13 days old. Every entry has a title, link, date and description. All
       entries are tagged "News"; some are announcements of models, others are tutorials. All links
       are on blog.voyageai.com.
+    history_page_param: paged
     poll_interval_minutes: 240

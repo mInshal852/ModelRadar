@@ -11,7 +11,7 @@ ModelRadar is a public-information site, not a SaaS product:
 - Every announcement links to its original official source. Titles are stored exactly as published.
 
 > **Status: Phases 0-8 complete; next is Phase 9 (HTML extraction).** The
-> worker collects real announcements from 43 official sources and the web app shows them.
+> worker collects real announcements from 50 official sources, including older ones, and the web app shows them.
 > See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/DESIGN.md](docs/DESIGN.md),
 > [docs/API.md](docs/API.md), [docs/SOURCES.md](docs/SOURCES.md) and
 > [docs/INGESTION.md](docs/INGESTION.md).
@@ -83,6 +83,11 @@ Prerequisite: Docker Desktop (or Docker Engine) with Docker Compose v2.
    ```
 
    Details: [docs/INGESTION.md](docs/INGESTION.md). Set `INGESTION_ENABLED=false` in `.env` to pause the recurring loop.
+
+   Older announcements are collected page by page in the background. To collect them all now:
+   `docker compose run --rm worker python -m worker.cli history --all`.
+
+   On Windows, `update.bat` does steps 2 and 3 in one go, also after pulling a new version.
 
 4. Open the services (all bound to `127.0.0.1` only):
 
