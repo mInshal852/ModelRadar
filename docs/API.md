@@ -48,7 +48,7 @@ Each item contains the exact `title`, the source's `description` (or `null`), `k
 `company`, `categories` and `models`. `first_seen_at` is intentionally not exposed.
 
 **Categories:** an announcement's own categories are used when it has any; otherwise it takes
-the categories of its company (the approved inheritance rule until classification exists). The
+the categories of its company (the approved inheritance rule; see [CLASSIFICATION.md](CLASSIFICATION.md)). The
 `category` filter and the category counts use the same rule.
 
 **Models:** `models` lists only model versions linked to the announcement. Model detection is not

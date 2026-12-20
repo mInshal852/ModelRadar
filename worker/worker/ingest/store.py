@@ -1,7 +1,7 @@
 """Persist parsed feed entries as announcements (insert, update on change, never delete)."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import text
@@ -16,6 +16,7 @@ class StoreResult:
     updated: int = 0
     unchanged: int = 0
     conflicts: int = 0  # URL already stored by another source / concurrent writer
+    changed_ids: list[int] = field(default_factory=list)  # new or changed text: (re)classify
 
 
 def _meta(entry: ParsedEntry) -> str | None:
@@ -79,6 +80,7 @@ async def store_entries(
                 result.conflicts += 1
             else:
                 result.inserted += 1
+                result.changed_ids.append(row.id)
             continue
 
         if existing.content_hash == entry.content_hash:
@@ -111,6 +113,7 @@ async def store_entries(
             },
         )
         result.updated += 1
+        result.changed_ids.append(existing.id)
     return result
 
 

@@ -48,6 +48,11 @@ The worker fetches enabled RSS/Atom sources on their poll intervals and stores a
 and run history; see [INGESTION.md](INGESTION.md). It runs as the write-capable worker role.
 The API stays read-only.
 
+## Classification (Phase 5)
+
+Fixed rules in `config/classification.yaml` assign each announcement a kind and categories; see
+[CLASSIFICATION.md](CLASSIFICATION.md). The worker applies them; no AI is involved.
+
 ## Frontend and read API (Phase 3)
 
 The API exposes GET-only endpoints ([API.md](API.md)); the Next.js app renders them on the server

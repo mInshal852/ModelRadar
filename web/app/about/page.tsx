@@ -34,7 +34,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     body: [
       "Coverage is limited to the sources that have been configured and verified so far. Some companies do not publish a feed and are not included yet.",
       "Titles and excerpts are shown exactly as the sources publish them. Dates are the original publication dates; when a source states none, the entry shows “Date not stated”.",
-      "Announcements are not yet classified individually. Their categories come from the publishing company, and many are labelled “Unclassified”.",
+      "Kinds and categories are assigned by fixed rules, not by AI. When no rule fits, the kind is “Unclassified” and the categories are those of the publishing company.",
     ],
   },
   {

@@ -4,6 +4,7 @@ Version-controlled configuration. There is no admin UI: changes are made by pull
 
 | Path | Purpose | Status |
 |---|---|---|
+| `classification.yaml` | Rules that assign each announcement a kind and categories | Present (Phase 5) |
 | `categories.yaml` | The approved 17-category taxonomy | Present (Phase 0) |
 | `companies/<slug>.yaml` | One file per company: name, website, categories, and its official sources | First batch present (Phase 1B) |
 

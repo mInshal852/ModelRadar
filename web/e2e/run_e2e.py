@@ -129,7 +129,10 @@ def filters(page: Page) -> None:
 @check("category, kind and date range filters narrow the feed")
 def more_filters(page: Page) -> None:
     goto(page, "/?kind=model_release")
-    expect(page.get_by_role("heading", name="No announcements match")).to_be_visible()  # none classified yet
+    rows = page.locator("article")
+    assert rows.count() > 0, "no classified model releases (run: python -m worker.cli classify)"
+    for i in range(rows.count()):
+        expect(rows.nth(i).get_by_text("Model release", exact=True)).to_be_visible()
     goto(page, "/?kind=other&published_from=2026-11-01")
     goto(page, "/?from=2026-11-05&to=2026-11-06")
     for stamp in page.locator("article time").evaluate_all("els => els.map(e => e.getAttribute('datetime'))"):
@@ -189,7 +192,7 @@ def filters_and_pagination(page: Page) -> None:
     page.get_by_label("Kind").select_option("research")
     expect(page).to_have_url(re.compile(r"kind=research"))
     assert "page=" not in page.url
-    expect(page.get_by_role("heading", name="No announcements match")).to_be_visible()
+    expect(page.locator("article").first.get_by_text("Research", exact=True)).to_be_visible()
 
 
 @check("in-feed category chips filter the dashboard")

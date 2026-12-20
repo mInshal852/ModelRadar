@@ -7,8 +7,8 @@
 | 1B | Official source configuration (first batch of 10), validation, feed verification, relevance rules, config sync | Done |
 | 2 | RSS/Atom ingestion: conditional fetching, retries, robots.txt, duplicate prevention, run history, scheduler | Done |
 | 3 | Read-only API and web frontend: Dashboard, Models, Categories, Companies, Sources, About | Done |
-| 4 | Run the full stack with real data, fix issues found, update docs | In progress |
-| 5 | Rule-based classification: announcement kind and categories | Not started |
+| 4 | Run the full stack with real data, fix issues found, update docs | Done |
+| 5 | Rule-based classification: announcement kind and categories | Done |
 | 6 | Model detection: model names, versions, first-announced dates | Not started |
 | 7 | More official RSS/Atom sources, including companies from China, India, Russia and other countries | Not started |
 | 8 | Official non-blocked routes: GitHub, Hugging Face, official APIs | Not started |

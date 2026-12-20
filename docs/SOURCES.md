@@ -3,9 +3,8 @@
 ModelRadar collects only from **official** company sources. Which companies and sources exist
 is defined by YAML files in `config/`, reviewed through pull requests. There is no admin UI.
 
-> Phase 1B covers configuration, verification and loading config into the database. It does
-> **not** fetch announcements for storage, schedule polling or classify anything. No
-> announcements exist in the database.
+> This page covers configuration, verification and loading config into the database. Collecting
+> announcements from these sources is described in [INGESTION.md](INGESTION.md).
 
 ## Files
 

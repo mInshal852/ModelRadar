@@ -1,6 +1,6 @@
 """Load and cross-validate the YAML configuration in config/."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse, urlunparse
@@ -8,6 +8,7 @@ from urllib.parse import urlparse, urlunparse
 import yaml
 from pydantic import BaseModel, ValidationError
 
+from worker.classify.rules import ClassificationRules
 from worker.sources.schema import CategoriesFile, CategoryNode, CompanyConfig
 
 EXPECTED_TOP_LEVEL_CATEGORIES = 17
@@ -17,6 +18,7 @@ EXPECTED_TOP_LEVEL_CATEGORIES = 17
 class LoadedConfig:
     categories: list[CategoryNode]
     companies: list[CompanyConfig]
+    classification: ClassificationRules = field(default_factory=ClassificationRules)
 
     def category_slugs(self) -> set[str]:
         slugs = {c.slug for c in self.categories}
@@ -93,6 +95,35 @@ def _load_companies(config_dir: Path, errors: list[str]) -> list[CompanyConfig]:
     return companies
 
 
+def _load_classification(
+    config_dir: Path, errors: list[str], *, required: bool
+) -> ClassificationRules:
+    path = config_dir / "classification.yaml"
+    if not path.exists():
+        if required:
+            errors.append("classification.yaml: file not found")
+        return ClassificationRules()
+    parsed = _validate_model(ClassificationRules, _read_yaml(path, errors), path, errors)
+    return parsed or ClassificationRules()
+
+
+def _check_classification(
+    rules: ClassificationRules,
+    categories: list[CategoryNode],
+    companies: list[CompanyConfig],
+    errors: list[str],
+) -> None:
+    known = {c.slug for c in categories} | {ch.slug for c in categories for ch in c.children}
+    company_slugs = {c.slug for c in companies}
+    for category_rule in rules.categories:
+        if category_rule.category not in known:
+            errors.append(f"classification.yaml: unknown category '{category_rule.category}'")
+    for kind_rule in rules.kinds:
+        for company in kind_rule.companies:
+            if company not in company_slugs:
+                errors.append(f"classification.yaml: {kind_rule.name}: unknown company '{company}'")
+
+
 def _check_cross_references(
     categories: list[CategoryNode], companies: list[CompanyConfig], errors: list[str]
 ) -> None:
@@ -133,15 +164,22 @@ def validate_config_dir(
     """Return (config, errors). `config` is None when any error was found.
 
     `expected_top_level` is the approved number of top-level categories (17); tests with small
-    synthetic configs pass None to skip that check.
+    synthetic configs pass None to skip that check and the one that classification.yaml exists.
     """
     errors: list[str] = []
     categories = _load_categories(config_dir, errors, expected_top_level)
     companies = _load_companies(config_dir, errors)
     _check_cross_references(categories, companies, errors)
+    classification = _load_classification(
+        config_dir, errors, required=expected_top_level is not None
+    )
+    _check_classification(classification, categories, companies, errors)
     if errors:
         return None, errors
-    return LoadedConfig(categories=categories, companies=companies), []
+    return (
+        LoadedConfig(categories=categories, companies=companies, classification=classification),
+        [],
+    )
 
 
 class ConfigError(Exception):

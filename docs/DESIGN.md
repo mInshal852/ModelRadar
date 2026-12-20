@@ -44,8 +44,8 @@ switcher, filter bar, announcement row, day-grouped feed, pagination, and shared
 - A missing date shows "Date not stated". Date-only values show no time. A time is shown (in UTC)
   only when the source stated one that is not exactly midnight.
 - `first_seen_at` is never shown or used. Sorting is by publication date only.
-- Unclassified announcements are labelled "Unclassified". Categories shown on a card are the
-  company's until classification exists. Counts come from real records.
+- Announcements no rule matched are labelled "Unclassified". Categories shown on a card are the
+  announcement's own, or the company's when it has none. Counts come from real records.
 - The Models page always says the directory is not exhaustive and shows an honest empty state.
 - Company marks are text monograms; no logos, images or external fonts.
 
