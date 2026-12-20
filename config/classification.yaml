@@ -108,6 +108,10 @@ kinds:
     kind: model_release
     companies: [black-forest-labs]
     description: ['^(?:announcing )?(flux \d[\w. ]*?) \1 (?:is|gives)\b', '^flux [\d.]+ (?:image|video) post \S+ is now generally available', '^flux 3 - video with synchronized audio\b']
+  - name: flux-in-another-product
+    kind: update
+    companies: [black-forest-labs]
+    title: ['^flux[\w. ]* (?:is )?now (?:in|on)\b']
   - name: flux-blog-new-model
     kind: model_release
     companies: [black-forest-labs]
@@ -116,6 +120,10 @@ kinds:
     kind: update
     companies: [black-forest-labs]
     title: ['^\w+ \d+, \d{4}$']
+  - name: openai-images-new-model
+    kind: model_release
+    companies: [openai]
+    title: ['^introducing (?:chatgpt )?images \d']
   - name: qwen-new-model
     kind: model_release
     companies: [qwen]
@@ -253,11 +261,30 @@ categories:
     text: ['\bcoding agents?\b']
   - category: image-generation
     feed_categories: [text-to-image]
-    title: ['\bqwen-image\b', '\bdall-?·?e\b', '\bnano banana\b', '\bimagen\b', '\bstable (?:diffusion|image)\b', '\bgpt-image', '\bimage generation\b']
+    title:
+      - '\bqwen-image\b'
+      - '\bdall-?·?e\b'
+      - '\bnano banana\b'
+      - '\bimagen\b'
+      - '\bstable (?:diffusion|image)\b'
+      - '\bsdxl\b'
+      - '\bgpt-image'
+      - '\b(?:chatgpt|introducing) images \d'
+      - '\bhunyuan-?image\b'
+      - '\bminimax-h3-image\b'
+      - '\bflux(?:\b|\d)(?!.*\b(?:video|mimic|world models)\b)'
+      - '\bimage generation\b'
+      - '\btext[- ]to[- ]image\b'
     text: ['\b(?:image|text-to-image) (?:generation|model)\b', '\bgenerat\w+ images\b']
+  - category: diffusion-models
+    title: ['\bstable diffusion\b', '\bsdxl\b']
+    text: ['\b(?:text-to-image|image|latent) diffusion\b']
   - category: image-editing
     feed_categories: [image-to-image]
     text: ['\bimage edit(?:ing|s)?\b', '\bedit images\b', '\b(?:in|out)painting\b']
+  - category: text-image-to-video
+    feed_categories: [text-to-video, image-to-video]
+    title: ['\b(?:text|image)[ -]to[ -]video\b', '\bstable video diffusion\b']
   - category: video-generation
     feed_categories: [text-to-video, image-to-video]
     title: ['\bsora\b', '\bveo\b', '\bstable video\b', '\bgemini omni\b', '\bpika h3\b', '\b(?:text|image)[ -]to[ -]video\b']

@@ -14,7 +14,7 @@ companies:
     - { slug: gpt-oss, name: gpt-oss, pattern: 'gpt-oss(?:-safeguard|-\d+b)?' }
     - { slug: gpt-live, name: GPT-Live, pattern: 'GPT-Live(?:-\d[\d.]*)?' }
     - { slug: gpt-realtime, name: gpt-realtime, pattern: 'gpt-realtime(?:-\d[\d.]*)?' }
-    - { slug: gpt-image, name: GPT Image, pattern: 'GPT-Image-\d[\d.]*' }
+    - { slug: gpt-image, name: GPT Image, pattern: 'GPT-Image-\d[\d.]*|ChatGPT Images \d[\d.]*|(?<=^Introducing )Images \d[\d.]*' }
     - { slug: gpt-rosalind, name: GPT-Rosalind, pattern: 'GPT-Rosalind' }
     - { slug: o-series, name: o-series, pattern: '\bo[1-9]', variants: [mini, preview, pro] }
     - { slug: dall-e, name: DALL·E, pattern: 'DALL·E(?: \d)?' }
