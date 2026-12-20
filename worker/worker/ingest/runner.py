@@ -19,10 +19,11 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from worker.derive import DerivationRules, derive
-from worker.ingest.entries import parse_feed
+from worker.ingest.entries import ParseResult, parse_feed
 from worker.ingest.fetcher import FeedFetcher, FetchOutcome
+from worker.ingest.hub import parse_hub
 from worker.ingest.store import StoreResult, store_entries
-from worker.sources.schema import RelevanceRules
+from worker.sources.schema import INGESTIBLE_KINDS, RelevanceRules
 
 LOCK_NAMESPACE = 0x4D52  # 'MR'
 DEGRADED_AFTER = 1
@@ -77,19 +78,27 @@ class IngestReport:
 async def load_sources(
     engine: AsyncEngine, *, company: str | None = None, url: str | None = None
 ) -> list[SourceRow]:
-    """Enabled RSS/Atom sources (status is not 'disabled'), optionally filtered."""
+    """Enabled sources of the kinds that can be ingested and not 'disabled', optionally filtered."""
     query = (
         "SELECT s.id, s.company_id, c.slug AS company_slug, s.name, s.kind, s.url, "
         "s.poll_interval_minutes, s.etag, s.last_modified, s.status, s.consecutive_failures, "
         "s.relevance_rules, s.ignore_robots_txt, "
         "(SELECT max(r.started_at) FROM sync_runs r WHERE r.source_id = s.id) "
         "AS last_run_started FROM sources s JOIN companies c ON c.id = s.company_id "
-        "WHERE s.kind IN ('rss', 'atom') AND s.status IS DISTINCT FROM 'disabled' "
+        "WHERE s.kind = ANY(:kinds) AND s.status IS DISTINCT FROM 'disabled' "
         "AND (CAST(:company AS text) IS NULL OR c.slug = :company) "
         "AND (CAST(:url AS text) IS NULL OR s.url = :url) ORDER BY s.id"
     )
     async with engine.connect() as conn:
-        rows = (await conn.execute(text(query), {"company": company, "url": url})).mappings().all()
+        rows = (
+            (
+                await conn.execute(
+                    text(query), {"kinds": sorted(INGESTIBLE_KINDS), "company": company, "url": url}
+                )
+            )
+            .mappings()
+            .all()
+        )
     return [
         SourceRow(
             id=r["id"],
@@ -269,7 +278,7 @@ async def _ingest_locked(
                 await _finish_success(conn, run_id, source, outcome, 0, 0, 0)
                 return report
 
-            parsed = parse_feed(outcome.content, rules)
+            parsed = _parse(source, outcome.content, rules)
             if not parsed.recognised:
                 raise _FeedRejected(parsed.problems[0])
             stored = await store_entries(conn, source.company_id, source.id, parsed.entries)
@@ -292,6 +301,12 @@ async def _ingest_locked(
         return await fail(outcome.status, str(exc))
     except Exception as exc:  # transaction rolled back; record the failure honestly
         return await fail(outcome.status, f"processing failed: {type(exc).__name__}: {exc}")
+
+
+def _parse(source: "SourceRow", content: bytes, rules: RelevanceRules | None) -> ParseResult:
+    if source.kind == "api":
+        return parse_hub(content, source.url, rules)
+    return parse_feed(content, rules)
 
 
 class _FeedRejected(Exception):

@@ -1,0 +1,33 @@
+slug: t-bank
+name: T-Bank
+website_url: https://www.tbank.ru
+country: RU
+accounts:
+  huggingface: [t-tech]
+  evidence: >-
+    Checked 2026-12-20: T-Bank's own blog on Habr links to huggingface.co/t-tech as the
+    home of T-Lite and T-Pro (habr.com/en/companies/tbank/articles/865582).
+categories: [language-reasoning]
+sources:
+  - slug: t-bank-huggingface
+    name: T-Bank models on Hugging Face
+    kind: api
+    url: https://huggingface.co/api/models?author=t-tech&sort=createdAt&direction=-1&limit=100&expand[]=createdAt&expand[]=pipeline_tag&expand[]=private
+    hosting: official_third_party
+    hosting_notes: >-
+      Public Hugging Face API, limited to the official account t-tech (see accounts
+      above).
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: 40 newest repositories, of which 12 are kept (dated
+      2024-12-10 to 2026-11-30). Titles are repository names and there are no
+      descriptions. Dates are when the repository was created, which can be before the
+      public release. Copies in other file formats or precisions are always skipped; the
+      rules also skip base and intermediate versions.
+    poll_interval_minutes: 240
+    relevance_rules:
+      exclude_title_patterns:
+        - '[-_](?:base|pretrain(?:ed)?|sft|rl|dpo|mtps)(?:[-_]|$)'
+        - '-sae$'

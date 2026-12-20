@@ -14,6 +14,8 @@ The web app calls the API only from the server (`API_INTERNAL_URL`); browsers ne
   returns an empty `items` list.
 - **Dates** are ISO 8601 in UTC. `published_at` is the *original* publication date and may be
   `null`; it is never replaced by discovery time. `published_precision` is `day` or `datetime`.
+  `date_basis` is normally `null`; `repository_created` means the date is only when the model's
+  repository was created, not when it was published.
 - **Errors** always have one shape:
   `{ "error": { "code": "validation_error", "message": "...", "details": [{ "field", "message" }] } }`.
   Codes: `validation_error` (422), `not_found` (404), `method_not_allowed` (405),
@@ -44,7 +46,7 @@ category includes its children), `company`, `kind`, `published_from` and `publis
 Sorting is `published_at DESC NULLS LAST, id DESC`. It never uses the discovery time.
 
 Each item contains the exact `title`, the source's `description` (or `null`), `kind`,
-`published_at`, `published_precision`, `original_url`, `source_domain`, `source_name`,
+`published_at`, `published_precision`, `date_basis`, `original_url`, `source_domain`, `source_name`,
 `company`, `categories` and `models`. `first_seen_at` is intentionally not exposed.
 
 **Categories:** an announcement's own categories are used when it has any; otherwise it takes

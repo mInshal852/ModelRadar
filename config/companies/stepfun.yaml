@@ -1,0 +1,32 @@
+slug: stepfun
+name: StepFun
+website_url: https://www.stepfun.com
+country: CN
+accounts:
+  huggingface: [stepfun-ai]
+  evidence: >-
+    Checked 2026-12-20: stepfun.com links to huggingface.co/stepfun-ai.
+categories: [language-reasoning, multimodal]
+sources:
+  - slug: stepfun-huggingface
+    name: StepFun models on Hugging Face
+    kind: api
+    url: https://huggingface.co/api/models?author=stepfun-ai&sort=createdAt&direction=-1&limit=100&expand[]=createdAt&expand[]=pipeline_tag&expand[]=private
+    hosting: official_third_party
+    hosting_notes: >-
+      Public Hugging Face API, limited to the official account stepfun-ai (see accounts
+      above).
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: 54 newest repositories, of which 31 are kept (dated
+      2024-09-12 to 2026-09-20). Titles are repository names and there are no
+      descriptions. Dates are when the repository was created, which can be before the
+      public release. Copies in other file formats or precisions are always skipped; the
+      rules also skip base and intermediate versions.
+    poll_interval_minutes: 240
+    relevance_rules:
+      exclude_title_patterns:
+        - '[-_](?:base|pretrain(?:ed)?|sft|rl|dpo|mtps)(?:[-_]|$)'
+        - 'midtrain|^qwen'

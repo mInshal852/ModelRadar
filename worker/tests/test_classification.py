@@ -171,6 +171,17 @@ def test_categories_of_real_titles(
     assert not (unexpected & found)
 
 
+def test_a_model_repository_is_a_release_with_the_category_of_its_task(
+    rules: ClassificationRules,
+) -> None:
+    args = {"company": "deepseek", "title": "DeepSeek-OCR-2"}
+    repo = "https://huggingface.co/deepseek-ai/DeepSeek-OCR-2"
+    found = rules.classify(**args, url=repo, feed_categories=["image-text-to-text"])
+    assert found.kind == "model_release"
+    assert "vision-language" in found.categories
+    assert rules.classify(**args, url="https://example.test/x").kind == "other"
+
+
 def test_only_the_start_of_a_description_counts(rules: ClassificationRules) -> None:
     late = "x " * 250 + "text-to-speech"
     assert rules.classify(company="openai", title="News", description=late).categories == ()

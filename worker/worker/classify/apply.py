@@ -42,6 +42,7 @@ async def classify_announcements(
         await conn.execute(
             text(
                 "SELECT a.id, c.slug AS company, a.title, a.description, a.kind, a.metadata, "
+                "a.original_url, "
                 "ARRAY(SELECT ac.category_id FROM announcement_categories ac "
                 "WHERE ac.announcement_id = a.id) AS category_ids "
                 "FROM announcements a JOIN companies c ON c.id = a.company_id "
@@ -58,6 +59,7 @@ async def classify_announcements(
             company=row.company,
             title=row.title,
             description=row.description,
+            url=row.original_url,
             feed_categories=(metadata or {}).get("feed_categories", []),
         )
         wanted = {category_ids[s] for s in found.categories if s in category_ids}

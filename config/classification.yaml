@@ -47,6 +47,10 @@ model_names:
 # First matching rule wins, so the order matters. Inside one rule every condition that is
 # present must hold (title AND description AND ...); within a list one match is enough.
 kinds:
+  # Every repository kept from an official Hugging Face account is a published model.
+  - name: model-repository
+    kind: model_release
+    url: ['^https://huggingface\.co/[\w.-]+/[\w.-]+$']
   - name: anthropic-model-retired
     kind: deprecation
     companies: [anthropic]
@@ -209,7 +213,8 @@ kinds:
       - '\b(?:partnerships?|grants?|fund|program|programme|initiative|summit|hackathon|residency|institute|council|foundation|officer|architect|alliance|accelerator|citizens|academy|scholars|fellows\w*|intensive)\b'
 
 # Every matching category is assigned. `title` is matched against the title only; `text`
-# against the title and the first 400 characters of the description.
+# against the title and the first 400 characters of the description. `feed_categories` are the
+# source's own tags; the ones below are the task names Hugging Face gives a model.
 categories:
   - category: coding-models
     title:
@@ -219,19 +224,25 @@ categories:
     title: ['\bcodex\b', '\bmistral (?:vibe|code)\b', '\bvibe\b', '\bantigravity\b', '\bcoding agents?\b', '\bagentic coding\b']
     text: ['\bcoding agents?\b']
   - category: image-generation
+    feed_categories: [text-to-image]
     title: ['\bqwen-image\b', '\bdall-?·?e\b', '\bnano banana\b', '\bimagen\b', '\bstable (?:diffusion|image)\b', '\bgpt-image', '\bimage generation\b']
     text: ['\b(?:image|text-to-image) (?:generation|model)\b', '\bgenerat\w+ images\b']
   - category: image-editing
+    feed_categories: [image-to-image]
     text: ['\bimage edit(?:ing|s)?\b', '\bedit images\b', '\b(?:in|out)painting\b']
   - category: video-generation
+    feed_categories: [text-to-video, image-to-video]
     title: ['\bsora\b', '\bveo\b', '\bstable video\b', '\bgemini omni\b', '\bpika h3\b', '\b(?:text|image)[ -]to[ -]video\b']
     text: ['\bvideo generation\b', '\b(?:text|image)-to-video\b']
   - category: audio-speech-music
+    feed_categories: [audio-text-to-text, text-to-audio, audio-to-audio]
     title: ['\bstable audio\b', '\bvoxtral\b', '\bpika (?:audio|sfx|soundtrack)\b', '\b(?:audio|sound) models?\b']
     text: ['\b(?:audio|sound) (?:generation|models?)\b']
   - category: text-to-speech
+    feed_categories: [text-to-speech]
     text: ['\btext-to-speech\b', '\btts\b']
   - category: speech-recognition
+    feed_categories: [automatic-speech-recognition]
     title: ['\bwhisper\b', '\btranscri(?:be|bes|ption)\b']
     text: ['\bspeech(?:-to-text| recognition)\b', '\btranscribe speech\b']
   - category: voice-agents
@@ -240,17 +251,21 @@ categories:
     title: ['\blyria\b', '\bjukebox\b', '\bmusenet\b', '\bpika music\b', '\bmusic\b']
     text: ['\bmusic generation\b']
   - category: embedding-models
+    feed_categories: [feature-extraction, sentence-similarity]
     title: ['\bembed(?:ding)?s?\b', '\bembeddinggemma\b', '\bvoyage[- ][\w.-]*\d', '\bspecter\w*']
     text: ['\bembedding models?\b']
   - category: rerankers
+    feed_categories: [text-ranking]
     text: ['\brerank(?:er|ers|ing|-\d[\w.-]*)?\b']
   - category: search
     title: ['\bsearch toolkit\b', '\b(?:chatgpt|agentic|code|web) search\b']
     text: ['\bweb search tool\b']
   - category: vision-language
+    feed_categories: [image-text-to-text, video-text-to-text, visual-question-answering]
     title: ['\bpixtral\b', '\bmolmo\b']
     text: ['\bvision[- ]language\b', '\bmultimodal (?:models?|understanding)\b', '\bvideo understanding\b', '\bpdf support\b']
   - category: omni-models
+    feed_categories: [any-to-any]
     title: ['\bgemini omni\b', '\bgpt-4o\b(?!.*image)']
   - category: segmentation
     text: ['\b(?:image |video )?segmentation\b']
@@ -258,9 +273,11 @@ categories:
     title: ['\bgenie\b']
     text: ['\bworld (?:models?|simulat(?:ion|or)s?)\b']
   - category: spatial-3d-generation
+    feed_categories: [text-to-3d, image-to-3d]
     title: ['\bpoint-e\b', '\bshap-e\b', '\bstable video 4d\b']
     text: ['\b(?:3d|4d) (?:generation|asset|point clouds?|models? generation)\b']
   - category: robotics-embodied
+    feed_categories: [robotics]
     title: ['\bqwen-(?:robot|vla)\w*', '\brobot(?:s|ic|ics)?\b', '\brobo(?:stral|track|\w*bench)\b']
     text: ['\brobot(?:s|ics)\b', '\bembodied\b', '\bvision-language-action\b']
   - category: protein-drug-discovery
@@ -305,6 +322,7 @@ categories:
   - category: small-on-device-models
     title: ['\b(?:ministra\w*|olmicro|nano and flash|small(?:er)? models?)\b', '\bgpt-\d[\d.]*[ -](?:mini|nano)\b']
   - category: open-weight-llms
+    feed_categories: [text-generation]
     title: ['\bgpt-oss\b', '\bolmo\b', '\bolmicro\b', '\bmixtral\b', '\bgemma \d', '\bmistral (?:7b|nemo|small|3)\b', '\bmistral large 4\b']
     text: ['\bopen[- ]weights? (?:language|llm|reasoning)\b']
   - category: reasoning-models

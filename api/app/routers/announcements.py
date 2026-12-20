@@ -91,7 +91,8 @@ async def list_announcements(
             await conn.execute(
                 text(
                     "SELECT a.id, a.title, a.description, a.kind, a.published_at, "  # noqa: S608
-                    "a.published_precision, a.original_url, c.slug AS company_slug, "
+                    "a.published_precision, a.metadata->>'date_basis' AS date_basis, "
+                    "a.original_url, c.slug AS company_slug, "
                     f"c.name AS company_name, s.name AS source_name {base} "
                     "ORDER BY a.published_at DESC NULLS LAST, a.id DESC LIMIT :limit OFFSET :offset"
                 ),
@@ -113,6 +114,7 @@ async def list_announcements(
             kind=r["kind"],
             published_at=r["published_at"],
             published_precision=r["published_precision"],
+            date_basis=r["date_basis"],
             original_url=r["original_url"],
             source_domain=(urlparse(r["original_url"]).hostname or "").lower(),
             source_name=r["source_name"],

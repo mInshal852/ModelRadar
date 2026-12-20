@@ -7,6 +7,8 @@ from pydantic import BaseModel
 
 AnnouncementKind = Literal["model_release", "update", "deprecation", "research", "other"]
 DatePrecision = Literal["day", "datetime"]
+# Set when the date is not a publication date: the source only states when the repository was made.
+DateBasis = Literal["repository_created"]
 
 
 class Page[T](BaseModel):
@@ -34,6 +36,7 @@ class Announcement(BaseModel):
     kind: AnnouncementKind
     published_at: dt.datetime | None  # original publication date (UTC), or null
     published_precision: DatePrecision | None
+    date_basis: DateBasis | None
     original_url: str
     source_domain: str
     source_name: str
@@ -68,6 +71,7 @@ class ModelVersion(BaseModel):
     version_label: str | None
     first_announced_at: dt.datetime | None
     first_announced_precision: DatePrecision | None
+    date_basis: DateBasis | None
     announcement_title: str
     announcement_url: str
     categories: list[CategoryRef]

@@ -1,0 +1,34 @@
+slug: upstage
+name: Upstage
+website_url: https://www.upstage.ai
+country: KR
+accounts:
+  huggingface: [upstage]
+  evidence: >-
+    Checked 2026-12-20: Hugging Face marks the organisation as verified.
+categories: [language-reasoning]
+sources:
+  - slug: upstage-huggingface
+    name: Upstage models on Hugging Face
+    kind: api
+    url: https://huggingface.co/api/models?author=upstage&sort=createdAt&direction=-1&limit=100&expand[]=createdAt&expand[]=pipeline_tag&expand[]=private
+    hosting: official_third_party
+    hosting_notes: >-
+      Public Hugging Face API, limited to the official account upstage (see accounts
+      above).
+    content_scope: dedicated_ai
+    verification_level: content_sampled
+    verified_at: 2026-12-20
+    verification_notes: >-
+      Inspected 2026-12-20: 27 newest repositories, of which 5 are kept (dated
+      2023-12-12 to 2026-07-22). Titles are repository names and there are no
+      descriptions. Dates are when the repository was created, which can be before the
+      public release. Copies in other file formats or precisions are always skipped; the
+      rules also skip base and intermediate versions and keep only the named model
+      families.
+    poll_interval_minutes: 240
+    relevance_rules:
+      include_title_patterns:
+        - '^solar'
+      exclude_title_patterns:
+        - '[-_](?:base|pretrain(?:ed)?|sft|rl|dpo|mtps)(?:[-_]|$)'

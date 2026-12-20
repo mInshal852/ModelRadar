@@ -84,7 +84,10 @@ export default async function ModelsPage() {
                           </div>
                           <div className="flex items-center gap-2 text-sm text-muted">
                             <span title="Date of the earliest release announcement ModelRadar has collected">
-                              Announced {announced.date}
+                              {version.date_basis === "repository_created"
+                                ? "Repository created"
+                                : "Announced"}{" "}
+                              {announced.date}
                             </span>
                             {version.categories.map((category) => (
                               <Chip key={category.slug}>{category.name}</Chip>

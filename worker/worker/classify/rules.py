@@ -26,19 +26,24 @@ def normalise(text: str | None) -> str:
     return re.sub(r"\s+", " ", (text or "").translate(_PLAIN)).strip()
 
 
+def _terms(values: Iterable[str]) -> frozenset[str]:
+    return frozenset(v.strip().casefold() for v in values)
+
+
 class KindRule(StrictModel):
     name: Slug
     kind: Kind
     companies: list[Slug] = Field(default_factory=list)
     title: list[str] = Field(default_factory=list)
     description: list[str] = Field(default_factory=list)
+    url: list[str] = Field(default_factory=list)
     feed_categories: list[str] = Field(default_factory=list)
     unless_title: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _has_condition(self) -> "KindRule":
-        if not (self.title or self.description or self.feed_categories):
-            raise ValueError("needs at least one of title, description or feed_categories")
+        if not (self.title or self.description or self.url or self.feed_categories):
+            raise ValueError("needs at least one of title, description, url, feed_categories")
         return self
 
 
@@ -46,11 +51,12 @@ class CategoryRule(StrictModel):
     category: Slug
     title: list[str] = Field(default_factory=list)
     text: list[str] = Field(default_factory=list)
+    feed_categories: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _has_condition(self) -> "CategoryRule":
-        if not (self.title or self.text):
-            raise ValueError("needs at least one of title or text")
+        if not (self.title or self.text or self.feed_categories):
+            raise ValueError("needs at least one of title, text or feed_categories")
         return self
 
 
@@ -67,6 +73,7 @@ class _CompiledKind:
     companies: frozenset[str]
     title: re.Pattern[str] | None
     description: re.Pattern[str] | None
+    url: re.Pattern[str] | None
     feed_categories: frozenset[str]
     unless_title: re.Pattern[str] | None
 
@@ -76,6 +83,7 @@ class _CompiledCategory:
     slug: str
     title: re.Pattern[str] | None
     text: re.Pattern[str] | None
+    feed_categories: frozenset[str]
 
 
 class ClassificationRules(StrictModel):
@@ -96,7 +104,7 @@ class ClassificationRules(StrictModel):
                 raise ValueError(f"duplicate {what}: {', '.join(duplicates)}")
         for pattern in [
             *self.model_names,
-            *(p for k in self.kinds for p in [*k.title, *k.description, *k.unless_title]),
+            *(p for k in self.kinds for p in [*k.title, *k.description, *k.url, *k.unless_title]),
             *(p for c in self.categories for p in [*c.title, *c.text]),
         ]:
             self._compile_one(pattern)
@@ -126,7 +134,8 @@ class ClassificationRules(StrictModel):
                 companies=frozenset(r.companies),
                 title=self._compile(r.title),
                 description=self._compile(r.description),
-                feed_categories=frozenset(c.casefold() for c in r.feed_categories),
+                url=self._compile(r.url),
+                feed_categories=_terms(r.feed_categories),
                 unless_title=self._compile(r.unless_title),
             )
             for r in self.kinds
@@ -135,7 +144,12 @@ class ClassificationRules(StrictModel):
     @cached_property
     def _categories(self) -> list[_CompiledCategory]:
         return [
-            _CompiledCategory(r.category, self._compile(r.title), self._compile(r.text))
+            _CompiledCategory(
+                r.category,
+                self._compile(r.title),
+                self._compile(r.text),
+                _terms(r.feed_categories),
+            )
             for r in self.categories
         ]
 
@@ -145,12 +159,13 @@ class ClassificationRules(StrictModel):
         company: str,
         title: str,
         description: str | None = None,
+        url: str = "",
         feed_categories: Iterable[str] = (),
     ) -> Classification:
         title = normalise(title)
         summary = normalise(description)[:DESCRIPTION_CHARS]
         text = f"{title} {summary}"
-        terms = {c.strip().casefold() for c in feed_categories}
+        terms = _terms(feed_categories)
 
         kind, rule_name = UNCLASSIFIED, None
         for k in self._kinds:
@@ -159,6 +174,8 @@ class ClassificationRules(StrictModel):
             if k.title and not k.title.search(title):
                 continue
             if k.description and not k.description.search(summary):
+                continue
+            if k.url and not k.url.search(url):
                 continue
             if k.feed_categories and not (k.feed_categories & terms):
                 continue
@@ -170,6 +187,8 @@ class ClassificationRules(StrictModel):
         categories = tuple(
             c.slug
             for c in self._categories
-            if (c.title and c.title.search(title)) or (c.text and c.text.search(text))
+            if (c.title and c.title.search(title))
+            or (c.text and c.text.search(text))
+            or (c.feed_categories & terms)
         )
         return Classification(kind=kind, categories=categories, rule=rule_name)

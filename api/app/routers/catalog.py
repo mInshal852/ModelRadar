@@ -229,6 +229,7 @@ async def list_models(
                     text(
                         "SELECT v.id, v.model_id, v.display_name, v.version_label, "
                         "v.first_announced_at, v.first_announced_precision, "
+                        "a.metadata->>'date_basis' AS date_basis, "
                         "a.title AS announcement_title, a.original_url AS announcement_url "
                         "FROM model_versions v JOIN announcements a ON a.id = v.first_announcement_id "
                         "WHERE v.model_id = ANY(:ids) "
@@ -258,6 +259,7 @@ async def list_models(
                     version_label=v["version_label"],
                     first_announced_at=v["first_announced_at"],
                     first_announced_precision=v["first_announced_precision"],
+                    date_basis=v["date_basis"],
                     announcement_title=v["announcement_title"],
                     announcement_url=v["announcement_url"],
                     categories=by_version.get(v["id"], []),

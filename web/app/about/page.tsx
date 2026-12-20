@@ -8,7 +8,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "What ModelRadar does",
     body: [
-      "ModelRadar collects announcements from the official blogs, release notes and feeds of AI companies and lists them in one place, newest first. Each entry shows the original title and excerpt and links to the page where the company published it.",
+      "ModelRadar collects announcements from the official blogs, release notes and model pages of AI companies and lists them in one place, newest first. Each entry shows the original title and excerpt and links to the page where the company published it.",
     ],
   },
   {
@@ -33,7 +33,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Limitations",
     body: [
       "Coverage is limited to the sources that have been configured and verified so far. Some companies do not publish a feed and are not included yet.",
-      "Titles and excerpts are shown exactly as the sources publish them. Dates are the original publication dates; when a source states none, the entry shows “Date not stated”.",
+      "Titles and excerpts are shown exactly as the sources publish them. Dates are the original publication dates; when a source states none, the entry shows “Date not stated”. For models found on Hugging Face only the day their repository was created is known, which can be before the public release; those entries say “Repository created”.",
       "Kinds and categories are assigned by fixed rules, not by AI. When no rule fits, the kind is “Unclassified” and the categories are those of the publishing company.",
     ],
   },

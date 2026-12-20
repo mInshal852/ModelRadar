@@ -26,6 +26,8 @@ posts, so for older models it can be later than the real release. When a title i
 ("December 9, 2026"), that date is used instead of the feed's, because some changelog feeds give
 all their old entries one wrong date. A title naming only a month gives no date.
 
+Models found on Hugging Face show the date their repository was created, labelled as such.
+
 ## Adding a family
 
 Add it under the company in `config/models.yaml` (fields are explained at the top of the file),

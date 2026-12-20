@@ -59,6 +59,13 @@ def catalog() -> ModelCatalog:
         ("qwen", "Qwen3.6-35B-A3B: Agentic Coding Power", None, {"Qwen3.6-35B-A3B"}),
         ("suno", "Introducing v6", None, {"Suno v6"}),
         ("openai", "Introducing OpenAI Privacy Filter", None, set()),
+        # Repository names are used whole.
+        ("deepseek", "DeepSeek-V4.1-Flash-1214", None, {"DeepSeek-V4.1-Flash-1214"}),
+        ("tencent", "Hy-MT3-30B-A3B", None, {"Hy-MT3-30B-A3B"}),
+        ("stepfun", "Step-3.7-Flash", None, {"Step-3.7-Flash"}),
+        ("sber", "GigaChat3.5-432B-A28B", None, {"GigaChat3.5-432B-A28B"}),
+        ("sk-telecom", "A.X-K2", None, {"A.X-K2"}),
+        ("preferred-networks", "plamo-2.1-8b-vl", None, {"plamo-2.1-8b-vl"}),
     ],
 )
 def test_released_models_of_real_titles(

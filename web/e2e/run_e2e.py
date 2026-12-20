@@ -343,7 +343,11 @@ def models_page(page: Page) -> None:
     assert families.count() > 0, "no models (run: python -m worker.cli classify)"
     links = families.locator("a[href^='https://']")
     assert links.count() >= families.count()  # every version links to its announcement
-    assert "Announced" in families.first.inner_text()
+    body = page.inner_text("main")
+    assert "Announced " in body
+    # Hugging Face states only when a repository was created, and the page must say so.
+    for article in families.filter(has=page.locator("a[href^='https://huggingface.co/']")).all():
+        assert "Repository created " in article.inner_text()
     shot(page, "desktop-models")
 
 

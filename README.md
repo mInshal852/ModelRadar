@@ -10,8 +10,8 @@ ModelRadar is a public-information site, not a SaaS product:
 - No sample, dummy or fabricated announcements. The database starts empty and fills only from real sources.
 - Every announcement links to its original official source. Titles are stored exactly as published.
 
-> **Status: Phases 0-7 complete; next is Phase 8 (GitHub, Hugging Face, official APIs).** The
-> worker collects real announcements from 28 official feeds and the web app shows them.
+> **Status: Phases 0-8 complete; next is Phase 9 (HTML extraction).** The
+> worker collects real announcements from 43 official sources and the web app shows them.
 > See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/DESIGN.md](docs/DESIGN.md),
 > [docs/API.md](docs/API.md), [docs/SOURCES.md](docs/SOURCES.md) and
 > [docs/INGESTION.md](docs/INGESTION.md).

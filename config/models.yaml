@@ -98,3 +98,51 @@ companies:
     - { slug: eleven, name: Eleven, pattern: 'Eleven (?:v\d|Lipsync|Dubbing v\d[\d.]*|Music|Scribe)' }
   suno:
     - { slug: suno, name: Suno, prefix: 'Suno ', pattern: '(?:Suno )?\bv\d(?:\.\d)?(?:-\w+)?' }
+  # Models found on Hugging Face: the name is the whole repository name, exactly as published.
+  deepseek:
+    - { slug: deepseek, name: 'DeepSeek', pattern: '^DeepSeek[\w.-]*' }
+    - { slug: janus, name: 'Janus', pattern: '^Janus[\w.-]*' }
+  minimax:
+    - { slug: minimax, name: 'MiniMax', pattern: '^MiniMax[\w.-]*' }
+    - { slug: synlogic, name: 'SynLogic', pattern: '^SynLogic[\w.-]*' }
+  tencent:
+    - { slug: hunyuan, name: 'Hy / Hunyuan', pattern: '^(?:Hy(?=[\d-])|Hunyuan)[\w.-]*' }
+    - { slug: wemm, name: 'WeMM', pattern: '^WeMM[\w.-]*' }
+    - { slug: wepocket, name: 'WePocketModel', pattern: '^WePocket[\w.-]*' }
+    - { slug: yuanbao, name: 'Tencent Yuanbao', pattern: '^Tencent-Yuanbao[\w.-]*' }
+  baidu:
+    - { slug: ernie, name: 'ERNIE', pattern: '^ERNIE[\w.-]*' }
+    - { slug: qianfan, name: 'Qianfan', pattern: '^Qianfan[\w.-]*' }
+    - { slug: unlimited, name: 'Unlimited', pattern: '^Unlimited-[\w.-]*' }
+  stepfun:
+    - { slug: step, name: 'Step', pattern: '^Step(?=[\d-])[\w.-]*' }
+    - { slug: step1x, name: 'Step1X', pattern: '^Step1X[\w.-]*' }
+    - { slug: stepvideo, name: 'StepVideo', pattern: '^stepvideo[\w.-]*' }
+    - { slug: nextstep, name: 'NextStep', pattern: '^NextStep[\w.-]*' }
+  xiaomi:
+    - { slug: mimo, name: 'MiMo', pattern: '^MiMo[\w.-]*' }
+  sber:
+    - { slug: gigachat, name: 'GigaChat', pattern: '^GigaChat[\w.-]*' }
+    - { slug: gigaam, name: 'GigaAM', pattern: '^GigaAM[\w.-]*' }
+    - { slug: giga-embeddings, name: 'Giga-Embeddings', pattern: '^Giga-Embeddings[\w.-]*' }
+    - { slug: gigaedge, name: 'GigaEdge', pattern: '^GigaEdge[\w.-]*' }
+  t-bank:
+    - { slug: t-models, name: 'T-Pro, T-Lite and T-One', pattern: '^T-(?:pro|lite|one)[\w.-]*' }
+    - { slug: t-decision, name: 'T-Decision', pattern: '^T-Decision[\w.-]*' }
+    - { slug: t-search, name: 'T-Search', pattern: '^T-Search[\w.-]*' }
+  lg-ai-research:
+    - { slug: exaone, name: 'EXAONE', pattern: '^(?:K-)?EXAONE[\w.-]*' }
+  kakao:
+    - { slug: kanana, name: 'Kanana', pattern: '^kanana[\w.-]*' }
+  sk-telecom:
+    - { slug: a-x, name: 'A.X', pattern: '^A\.X[\w.-]*' }
+  upstage:
+    - { slug: solar, name: 'Solar', pattern: '^solar[\w.-]*' }
+  preferred-networks:
+    - { slug: plamo, name: 'PLaMo', pattern: '^plamo[\w.-]*' }
+    - { slug: preferred-med, name: 'Preferred-Med', pattern: '^Preferred-Med[\w.-]*' }
+  liquid-ai:
+    - { slug: lfm, name: 'LFM', pattern: '^LFM[\w.-]*' }
+    - { slug: d1, name: 'd1', pattern: '^d1-[\w.-]*' }
+  ai21:
+    - { slug: jamba, name: 'Jamba', pattern: '^(?:AI21-)?Jamba[\w.-]*' }
