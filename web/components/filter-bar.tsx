@@ -83,6 +83,7 @@ export function FilterBar({
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
         />
         <input
+          suppressHydrationWarning
           ref={searchRef}
           type="search"
           name="q"
@@ -107,6 +108,7 @@ export function FilterBar({
         <label className="block text-xs text-muted">
           Category
           <select
+            suppressHydrationWarning
             name="category"
             aria-label="Category"
             defaultValue={filters.category}
@@ -129,6 +131,7 @@ export function FilterBar({
         <label className="block text-xs text-muted">
           Company
           <select
+            suppressHydrationWarning
             name="company"
             aria-label="Company"
             defaultValue={filters.company}
@@ -146,6 +149,7 @@ export function FilterBar({
         <label className="block text-xs text-muted">
           Kind
           <select
+            suppressHydrationWarning
             name="kind"
             aria-label="Kind"
             defaultValue={filters.kind}
@@ -163,6 +167,7 @@ export function FilterBar({
         <label className="block text-xs text-muted">
           Published from
           <input
+            suppressHydrationWarning
             type="date"
             name="from"
             aria-label="Published from"
@@ -175,6 +180,7 @@ export function FilterBar({
         <label className="block text-xs text-muted">
           Published to
           <input
+            suppressHydrationWarning
             type="date"
             name="to"
             aria-label="Published to"
